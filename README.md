@@ -30,7 +30,11 @@ the public Canon checkout.
 The [local overlay example](.agent-system/agent.local.yaml.example) documents
 account bindings for deployment. Keep the real overlay local. The checked-in
 jobs are disabled: workspace update is scheduled for 11:30 p.m. and backup for
-1 a.m., both in scheduler-local time. The updater does not upgrade OpenClaw.
+1 a.m., both in scheduler-local time. The updater fast-forwards the workspace,
+installs locked dependencies, and reapplies the agent configuration without
+running setup or Doctor. It does not upgrade OpenClaw.
+
 Backup delivery requires a private Temenos Drive folder; the repository does
-not supply that destination. See [account readiness](https://github.com/tanaabased/temenos/issues/6)
-before enabling either job.
+not supply that destination. After upload, the job keeps five owned nightly
+backups in that folder and leaves manual backups alone. See
+[account readiness](https://github.com/tanaabased/temenos/issues/6) before enabling either job.

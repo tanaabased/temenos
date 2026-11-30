@@ -2,6 +2,8 @@
 set -euo pipefail
 umask 077
 
+source "${BASH_SOURCE[0]%/*}/maintenance-report.sh"
+
 [[ $# == 0 ]] || { echo 'Nightly backup accepts no arguments.' >&2; exit 1; }
 : "${AGENT_SYSTEM_GOG:?Run through the managed Agent System automation.}"
 command -v jq >/dev/null || { echo 'jq missing; run managed setup before activating nightly backup.' >&2; exit 1; }
@@ -11,15 +13,19 @@ folder=$TEMENOS_BACKUP_FOLDER_ID
 stage=create
 delivered=false
 finish() {
-  result=$?
+  local result=$? message
   trap - EXIT
   if [[ $result != 0 ]]; then
     if $delivered; then
-      echo "Backup delivered; $stage failed." >&2
+      message="Backup delivered; $stage failed."
     else
-      echo "Backup not delivered; $stage failed. Local archives retained." >&2
+      message="Backup not delivered; $stage failed. Local archives retained."
     fi
+    printf '%s\n' "$message" >&2
+  else
+    message='Backup delivered; local nightly archives removed; remote retention completed.'
   fi
+  maintenance_report backup-agent 'BACKUP AGENT' "$result" "$message" || :
   exit "$result"
 }
 trap finish EXIT
@@ -100,4 +106,3 @@ while IFS= read -r id; do
       .mimeType == "application/gzip" and .parents == [$folder] and (.name | test($pattern))' >/dev/null
   "$AGENT_SYSTEM_GOG" drive delete "$id" --force >/dev/null
 done <<< "$remove"
-printf 'Backup delivered; local nightly archives removed; remote retention completed.\n'

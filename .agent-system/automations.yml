@@ -3,6 +3,7 @@ defaults: &maintenance
   runtimes: [openclaw]
   group: REPORTS
   model: low
+  timeout-seconds: 3600
   thread:
     id: updates
     name: AGENT UPDATE
@@ -12,7 +13,7 @@ automations:
     id: update-agent
     display-name: '⬇️ UPDATE AGENT'
     schedule: '30 23 * * *'
-    run: [bun, scripts/update-agent-task.js]
+    run: [bash, scripts/update-agent.sh]
 
   - <<: *maintenance
     id: backup-agent
