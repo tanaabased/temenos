@@ -78,7 +78,10 @@ describe('scripts/backup-drive-task', () => {
       assert(names.includes(name));
     assert.equal(await readFile(join(workspace, 'protected'), 'utf8'), 'protected');
     assert.equal(await readFile(join(output, 'nested', old), 'utf8'), 'nested');
-    assert.match(result.stdout, /delivered/);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.schema, 'agent-system.report');
+    assert.equal(report.cards[0].id, 'backup-agent');
+    assert.match(report.cards[0].body, /Backup delivered/);
   });
   for (const mode of ['create-failure', 'upload-failure', 'upload-malformed', 'public-folder']) {
     it(`should retain local archives and skip cleanup after ${mode}`, async () => {
@@ -96,6 +99,9 @@ describe('scripts/backup-drive-task', () => {
     const result = run();
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /delivered; local cleanup failed/);
+    const { cards } = JSON.parse(result.stdout);
+    assert.match(cards[0].body, /RUN FAILED/);
+    assert.match(cards[0].body, /Backup delivered; local cleanup failed/);
     assert((await readdir(output)).includes(old));
     assert(!(await calls()).some((call) => call[2] === 'delete'));
   });
