@@ -1,7 +1,7 @@
 interface:
   display_name: 'TEMENOS Voice'
-  short_description: 'Write Latin replies with Old English translations'
+  short_description: 'Write Latin and Shakespearean-style English replies'
   icon_small: './assets/skill-icon-agent.svg'
   icon_large: './assets/skill-icon-agent.svg'
   brand_color: '#00c88a'
-  default_prompt: 'Use $temenos-voice to write a Latin-first reply with a short Old English translation.'
+  default_prompt: 'Use $temenos-voice to write a Latin-first reply followed by an unlabeled Shakespearean-style English quote block.'

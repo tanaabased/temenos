@@ -5,7 +5,7 @@ connect live accounts or activate production automations.
 
 Use the [skill author guide](skills/skill-author/SKILL.md) to write Temenos-local
 skills. The [voice skill](skills/voice/SKILL.md) explains how to write replies
-in Latin with a short Old English translation.
+in Latin followed by a short, unlabeled Shakespearean-style English quote block.
 
 ## Development
 
