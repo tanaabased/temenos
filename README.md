@@ -1,7 +1,12 @@
-# Temenos
+<h1 align="center">Temenos</h1>
 
-Temenos is an OpenClaw workspace with an Agent System scaffold. It does not
-connect live accounts or activate production automations.
+<p align="center">
+  <img src="./avatars/temenos-circle.png" width="180" alt="Severin Temenos, smirking in a sweeping cape" />
+</p>
+
+<p align="center">Temenos is an OpenClaw workspace with an Agent System scaffold.</p>
+
+It does not connect live accounts or activate production automations.
 
 Use the [skill author guide](skills/skill-author/SKILL.md) to write Temenos-local
 skills. The [voice skill](skills/voice/SKILL.md) explains how to write replies
