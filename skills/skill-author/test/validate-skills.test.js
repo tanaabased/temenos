@@ -20,15 +20,15 @@ beforeEach(() => {
 
 afterEach(() => rmSync(sandbox, { recursive: true, force: true }));
 
-test('accepts the bundled voice draft', () => {
+test('accepts the bundled voice skill', () => {
   expect(validateSkill(skill)).toEqual([]);
 });
 
 test('reports broken links and missing bundled icons', () => {
-  rmSync(join(sandbox, 'IDENTITY.md'));
+  rmSync(join(sandbox, 'SOUL.md'));
   rmSync(join(skill, 'assets', 'skill-icon-agent.svg'));
   expect(validateSkill(skill)).toEqual([
-    'SKILL.md: unresolved local link ../../IDENTITY.md',
+    'SKILL.md: unresolved local link ../../SOUL.md',
     'agents/openai.yaml: unresolved icon_small ./assets/skill-icon-agent.svg',
     'agents/openai.yaml: unresolved icon_large ./assets/skill-icon-agent.svg',
   ]);
@@ -38,7 +38,7 @@ test('reports invalid YAML field types without throwing', () => {
   const metadata = join(skill, 'agents', 'openai.yaml');
   const yaml = readFileSync(metadata, 'utf8')
     .replace(/default_prompt: .+/, 'default_prompt: 42')
-    .replace('allow_implicit_invocation: false', 'allow_implicit_invocation: "false"');
+    .concat('\npolicy:\n  allow_implicit_invocation: "false"\n');
   writeFileSync(metadata, yaml);
   expect(validateSkill(skill)).toEqual([
     'agents/openai.yaml: expected display text, skill prompt, and Temenos brand color',

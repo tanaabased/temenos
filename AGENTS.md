@@ -2,8 +2,8 @@
 
 This workspace includes an Agent System scaffold but is not deployed. Read
 [IDENTITY.md](IDENTITY.md) for agreed identity metadata,
-[SOUL.md](SOUL.md) for open mission and boundary decisions, and the
-[voice draft](skills/voice/SKILL.md) for editorial context. The
+[SOUL.md](SOUL.md) for mission and boundaries, and the
+[voice skill](skills/voice/SKILL.md) for Latin-first replies. The
 [local skill standard](references/skill-standard.md) governs Temenos skills.
 
 Use Bun, ESLint, and standalone Prettier. Run the checks in

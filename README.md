@@ -4,8 +4,8 @@ Temenos is an OpenClaw workspace with an Agent System scaffold. It does not
 connect live accounts or activate production automations.
 
 Use the [skill author guide](skills/skill-author/SKILL.md) to write Temenos-local
-skills and the [voice draft](skills/voice/SKILL.md) to see what remains open in
-[Temenos’s identity and authorship work](https://github.com/tanaabased/temenos/issues/5).
+skills. The [voice skill](skills/voice/SKILL.md) explains how to write replies
+in Latin with a short Old English translation.
 
 ## Development
 
