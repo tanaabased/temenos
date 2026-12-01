@@ -39,7 +39,9 @@ jobs are disabled: workspace update is scheduled for 11:30 p.m. and backup for
 installs locked dependencies, and reapplies the agent configuration without
 running setup or Doctor. It does not upgrade OpenClaw.
 
-Backup delivery requires a private Temenos Drive folder; the repository does
-not supply that destination. After upload, the job keeps five owned nightly
+Backup delivery requires a private Temenos Drive folder. Set its ID in the
+local overlay and provide the GoG OAuth bindings in 1Password. GoG uses the
+same account as `EMAIL`. Before enabling backups, verify that the folder is
+readable and writable using TEMENOS’s own managed Google connection. After upload, the job keeps five owned nightly
 backups in that folder and leaves manual backups alone. See
 [account readiness](https://github.com/tanaabased/temenos/issues/6) before enabling either job.

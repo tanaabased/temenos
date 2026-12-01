@@ -7,6 +7,7 @@ agent:
 environment:
   op: '<Temenos 1Password environment ID>'
   set:
+    TEMENOS_BACKUP_FOLDER_ID: '<private Temenos Drive folder ID>'
     TEMENOS_SSH_KEY:
       from-op: 'op://<Temenos private-key vault ID>/id_sacred_flame/private key?ssh-format=openssh'
   required:
@@ -14,6 +15,9 @@ environment:
     - GH_TOKEN
     - FLAME_IMPERISHABLE
     - TEMENOS_SSH_KEY
+    - GOG_CREDENTIALS_JSON
+    - GOG_TOKEN_JSON
+    - GOG_KEYRING_PASSWORD
 
 memory:
   search:
@@ -45,16 +49,10 @@ github:
   policy:
     releases: deny
 
-# Add these bindings after the Google account and Drive folder are ready:
-# environment:
-#   set:
-#     TEMENOS_BACKUP_FOLDER_ID: '<private Temenos Drive folder ID>'
-#   required: Also require GOG_ACCOUNT, GOG_CREDENTIALS_JSON, GOG_TOKEN_JSON,
-#             and GOG_KEYRING_PASSWORD alongside the entries above.
-# google:
-#   account:
-#     from-environment: GOG_ACCOUNT
-#   credential-encoding: base64
-#   oauth-client: GOG_CREDENTIALS_JSON
-#   oauth-token: GOG_TOKEN_JSON
-#   keyring-password: GOG_KEYRING_PASSWORD
+google:
+  account:
+    from-environment: EMAIL
+  credential-encoding: base64
+  oauth-client: GOG_CREDENTIALS_JSON
+  oauth-token: GOG_TOKEN_JSON
+  keyring-password: GOG_KEYRING_PASSWORD
