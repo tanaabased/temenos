@@ -6,6 +6,7 @@ agent:
   email: temenos@example.invalid
   runtime: codex
   description: Temenos OpenClaw workspace.
+  avatar: avatars/temenos.png
 
 setup-host:
   file: ./setup-host.yaml
