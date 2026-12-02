@@ -2,6 +2,7 @@ name: Example Tests
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [workspace, setup, shared, backup]
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","shared"]') }}
     steps:
       - name: Check out code
         uses: actions/checkout@v7

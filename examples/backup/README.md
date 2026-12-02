@@ -14,6 +14,10 @@ uploads, or retention pruning. Restored files do not prove restored agent can
 run. [Setup](../setup/README.md) covers fresh installation and configuration,
 not activation of restored agent.
 
+Run this recovery drill from **Actions → Example Tests → Run workflow**. It
+uses synthetic data and no live credentials. Pull requests check the backup
+policy and nightly upload logic without running this drill.
+
 ## Setup
 
 ```bash
@@ -36,6 +40,20 @@ printf 'excluded\n' > "$workspace/.temp/probe"
 printf 'excluded\n' > "$workspace/node_modules/probe"
 openclaw agents add temenos --workspace "$workspace" --non-interactive --json > "$TMPDIR/agent.json"
 jq -e '.agentId == "temenos"' "$TMPDIR/agent.json" >/dev/null
+
+# should initialize Agent System storage without running TEMENOS's full setup
+set -euo pipefail
+cd "$TMPDIR/temenos-workspace"
+manifest=.agent-system/agent.yaml
+cp "$manifest" "$TMPDIR/recovery-agent.yaml"
+trap 'cp "$TMPDIR/recovery-agent.yaml" "$manifest"' EXIT
+cp "$GITHUB_WORKSPACE/examples/backup/storage-agent.yaml" "$manifest"
+report="$TMPDIR/storage-install.json"
+if ! openclaw agent-system install --yes --json > "$report" 2> "$TMPDIR/storage-install.stderr"; then
+  echo "Could not initialize Agent System storage for the backup fixture." >&2
+  jq -c '{blocked: (.blocked | {component, code}), outcomes: [.outcomes[]? | {component, code, status}][:12]}' "$report" >&2 || true
+  exit 1
+fi
 ```
 
 ## Testing
@@ -44,6 +62,7 @@ jq -e '.agentId == "temenos"' "$TMPDIR/agent.json" >/dev/null
 # should create a backup containing temenos's private continuity and agent database
 set -euo pipefail
 workspace="$TMPDIR/temenos-workspace"
+cmp -s "$GITHUB_WORKSPACE/.agent-system/agent.yaml" "$workspace/.agent-system/agent.yaml"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" seed "$TMPDIR/agent-database-path"
 database="$(cat "$TMPDIR/agent-database-path")"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" verify "$database"

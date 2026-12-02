@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { accessSync, readFileSync } from 'node:fs';
 import { test } from 'bun:test';
-import { YAML } from 'bun';
+import { Glob, YAML } from 'bun';
 
 const root = new URL('../', import.meta.url);
 const manifestFile = new URL('.agent-system/agent.yaml', root);
@@ -28,5 +28,34 @@ test('checked-in setup resolves task files without credential or intake configur
       accessSync(new URL(check.command, root));
       accessSync(new URL(apply.command, root));
     }
+  }
+});
+
+test('backup policy requires OpenClaw state and respects Git ignores', () => {
+  assert.equal(manifest.backup['openclaw-state'], 'required');
+  assert.equal(manifest.backup['git-ignore'], true);
+});
+
+test('backup policy includes private continuity without overriding scratch exclusions', () => {
+  const includes = manifest.backup.include.map((pattern) => new Glob(pattern));
+  const isIncluded = (path) => includes.some((glob) => glob.match(path));
+
+  for (const path of [
+    'MEMORY.md',
+    'DREAMS.md',
+    'BOOTSTRAP.md',
+    'memory/daily/entry.md',
+    '.private/notes/entry.md',
+  ]) {
+    assert.ok(isIncluded(path), `Missing backup inclusion for ${path}`);
+  }
+
+  for (const path of [
+    '.scratch/probe',
+    '.temp/probe',
+    'node_modules/package/index.js',
+    `${manifest.backup.output}/old.tar.gz`,
+  ]) {
+    assert.ok(!isIncluded(path), `Unexpected backup inclusion for ${path}`);
   }
 });
