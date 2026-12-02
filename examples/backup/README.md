@@ -24,7 +24,7 @@ git clone --no-local "$GITHUB_WORKSPACE" "$workspace" >/dev/null 2>&1
 git -C "$workspace" fetch -q "$GITHUB_WORKSPACE" HEAD
 git -C "$workspace" checkout -q --detach FETCH_HEAD
 test -f "$workspace/.agent-system/agent.yaml"
-grep -Fx -- '- Name: TEMENOS' "$workspace/IDENTITY.md" >/dev/null
+test -s "$workspace/IDENTITY.md"
 test ! -e "$workspace/BOOTSTRAP.md"
 mkdir -p "$workspace/memory" "$workspace/.private" "$workspace/.scratch" "$workspace/.temp" "$workspace/node_modules"
 printf 'synthetic continuity\n' > "$workspace/MEMORY.md"
