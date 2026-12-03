@@ -7,9 +7,7 @@ source "${BASH_SOURCE[0]%/*}/maintenance-report.sh"
 [[ $# == 0 ]] || { echo 'Nightly backup accepts no arguments.' >&2; exit 1; }
 : "${AGENT_SYSTEM_GOG:?Run through the managed Agent System automation.}"
 command -v jq >/dev/null || { echo 'jq missing; run managed setup before activating nightly backup.' >&2; exit 1; }
-: "${TEMENOS_BACKUP_FOLDER_ID:?Configure the private Temenos Drive folder before running backup.}"
-folder=$TEMENOS_BACKUP_FOLDER_ID
-[[ $folder =~ ^[A-Za-z0-9_-]+$ ]] || { echo 'Invalid Temenos Drive folder ID.' >&2; exit 1; }
+folder='18FSkce42V-RtPdvmPkfiqBidpOFYIV2a'
 stage=create
 delivered=false
 finish() {

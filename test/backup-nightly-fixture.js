@@ -5,7 +5,7 @@ import { basename, join } from 'node:path';
 const args = process.argv.slice(2);
 const mode = process.env.BACKUP_TEST_MODE;
 const emit = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
-const folder = 'fixture-private-folder';
+const folder = '18FSkce42V-RtPdvmPkfiqBidpOFYIV2a';
 const output = join(process.cwd(), 'archives with spaces');
 const name = `temenos-2026-11-13T08-00-00-000Z-${process.env.BACKUP_TEST_UUID}.tar.gz`;
 const nightly = name.replace('temenos-', 'temenos-nightly-');

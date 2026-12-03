@@ -1,11 +1,29 @@
-# Temenos
+<h1 align="center">TEMENOS</h1>
 
-Temenos is an OpenClaw workspace with an Agent System scaffold. It does not
-connect live accounts or activate production automations.
+<p align="center">
+  <img src="./avatars/temenos-circle.png" width="180" alt="Severin Temenos, smirking in a sweeping cape" />
+</p>
+
+<p align="center">A time-traveling inquisitor who keeps Tanaab’s code, agents, and humans in order.</p>
+
+<p align="center">
+  <a href="https://github.com/tanaabased/temenos/actions/workflows/pr-examples-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanaabased/temenos/pr-examples-tests.yml?event=pull_request&amp;label=LEIA" alt="LEIA example tests" /></a>
+</p>
+
+<p align="center">
+  <a href="#agent-system"><img src="https://img.shields.io/badge/OPENCLAW-workspace-6f42c1" alt="Configure the TEMENOS workspace in OpenClaw" /></a>
+</p>
+
+Severin Temenos arrived from the Crusader era by way of a time machine built
+into a hot tub. Now he reviews pull requests, keeps Tanaab aligned with Canon,
+and takes on difficult fixes. The verdict comes in Latin; the evidence comes
+from the diff.
+
+Live accounts require deployment credentials. The checked-in automations are disabled.
 
 Use the [skill author guide](skills/skill-author/SKILL.md) to write Temenos-local
-skills and the [voice draft](skills/voice/SKILL.md) to see what remains open in
-[Temenos’s identity and authorship work](https://github.com/tanaabased/temenos/issues/5).
+skills. The [voice skill](skills/voice/SKILL.md) explains how to write replies
+in Latin followed by a short, unlabeled Shakespearean-style English quote block.
 
 ## Development
 
@@ -27,14 +45,12 @@ With a compatible OpenClaw and Agent System installation, run
 without applying setup. The setup tasks target macOS and use Homebrew, Bun, and
 the public Canon checkout.
 
-The [local overlay example](.agent-system/agent.local.yaml.example) documents
-account bindings for deployment. Keep the real overlay local. The checked-in
-jobs are disabled: workspace update is scheduled for 11:30 p.m. and backup for
+Workspace update is scheduled for 11:30 p.m. and backup for
 1 a.m., both in scheduler-local time. The updater fast-forwards the workspace,
 installs locked dependencies, and reapplies the agent configuration without
 running setup or Doctor. It does not upgrade OpenClaw.
 
-Backup delivery requires a private Temenos Drive folder; the repository does
-not supply that destination. After upload, the job keeps five owned nightly
-backups in that folder and leaves manual backups alone. See
+Before enabling backups, verify that TEMENOS’s managed Google connection can
+read and write the designated private Drive folder. The job keeps five owned
+nightly backups there and leaves manual backups alone. See
 [account readiness](https://github.com/tanaabased/temenos/issues/6) before enabling either job.
