@@ -30,7 +30,7 @@ openclaw agent-system credentials set op --from-env
 
 # should start the isolated OPENCLAW gateway
 unset OP_SERVICE_ACCOUNT_TOKEN
-openclaw-gateway start
+openclaw-gateway start --debug
 
 # should validate the checked-in agent manifest
 set -eu
