@@ -37,10 +37,15 @@ jobs:
       - name: Run Leia example
         env:
           TMPDIR: ${{ runner.temp }}/temenos-example
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ matrix.example == 'setup' && github.event.pull_request.head.repo.full_name == github.repository && secrets.TEMENOSKEY || '' }}
           EXAMPLE: ${{ matrix.example }}
         run: |
           mkdir -p "$TMPDIR"
           leia "examples/$EXAMPLE/README.md" --shell bash --retry 0
-      - name: Report OpenClaw diagnostics
+      - name: Report setup failure without dumping configuration or credentials
         if: failure() && matrix.example == 'setup'
-        run: openclaw-diagnostics
+        run: |
+          report="$RUNNER_TEMP/temenos-example/install.json"
+          if test -s "$report"; then
+            jq '{blocked: (.blocked != null), unattempted: ((.unattempted // []) | length)}' "$report"
+          fi
