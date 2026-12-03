@@ -26,7 +26,7 @@ jobs:
       - name: Set up OpenClaw
         uses: tanaabased/actions/setup-openclaw@v1
         with:
-          agent-system: github:tanaabased/openclaw-agent-system#34f737f55ff3d4ced506410b2e215469a6aacd4d
+          agent-system: github:tanaabased/openclaw-agent-system#main
       - name: Set up Bun
         uses: tanaabased/actions/setup-bun@v1
       - name: Install dependencies
