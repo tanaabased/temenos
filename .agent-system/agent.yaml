@@ -3,17 +3,31 @@ schema-version: 1
 agent:
   id: temenos
   name: TEMENOS
+  emoji: ✨
+  avatar: avatars/temenos.png
   email:
     from-environment: EMAIL
   runtime: codex
-  description: Temenos OpenClaw workspace.
-  avatar: avatars/temenos.png
+  description: A time-traveling inquisitor who keeps Tanaab’s code in order.
 
 setup-host:
   file: ./setup-host.yaml
 
 setup-agent:
   file: ./setup-agent.yaml
+
+automations:
+  file: ./automations.yml
+
+environment:
+  required:
+    - EMAIL
+    - GH_TOKEN
+    - FLAME_IMPERISHABLE
+    - TEMENOS_SSH_KEY
+    - GOG_CREDENTIALS_JSON
+    - GOG_TOKEN_JSON
+    - GOG_KEYRING_PASSWORD
 
 models:
   default:
@@ -29,41 +43,25 @@ models:
     model: openai/gpt-6.2-sol
     effort: xhigh
 
-environment:
-  required:
-    - EMAIL
-    - GH_TOKEN
-    - FLAME_IMPERISHABLE
-    - TEMENOS_SSH_KEY
-    - GOG_CREDENTIALS_JSON
-    - GOG_TOKEN_JSON
-    - GOG_KEYRING_PASSWORD
-
-memory:
-  search:
-    provider: openai
-    model: text-embedding-3-small
-    api-key: FLAME_IMPERISHABLE
-
 git:
-  worktrees: {}
   ssh:
     private-keys:
       from-environment: TEMENOS_SSH_KEY
   signing:
     key: TEMENOS_SSH_KEY
+  worktrees: {}
 
 github:
   username: 5acredflame
   token: GH_TOKEN
+  config:
+    spinner: disabled
   ssh-keys:
     key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
     title: id_sacred_flame
   ssh-signing-keys:
     key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
     title: id_sacred_flame
-  config:
-    spinner: disabled
 
 google:
   account:
@@ -73,6 +71,12 @@ google:
   oauth-token: GOG_TOKEN_JSON
   keyring-password: GOG_KEYRING_PASSWORD
 
+memory:
+  search:
+    provider: openai
+    model: text-embedding-3-small
+    api-key: FLAME_IMPERISHABLE
+
 backup:
   git-ignore: true
   openclaw-state: required
@@ -80,6 +84,3 @@ backup:
     - '{MEMORY,DREAMS,BOOTSTRAP}.md'
     - memory/**
     - .private/**
-
-automations:
-  file: ./automations.yml
