@@ -20,6 +20,10 @@ automations:
   file: ./automations.yml
 
 environment:
+  op: tycgkfm6qheuov6xsjz2fqcfnu
+  set:
+    TEMENOS_SSH_KEY:
+      from-op: 'op://qtakjjx3hf7rwqngfiqkmynjeu/id_sacred_flame/private key?ssh-format=openssh'
   required:
     - EMAIL
     - GH_TOKEN
