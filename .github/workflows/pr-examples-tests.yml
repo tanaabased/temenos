@@ -23,10 +23,14 @@ jobs:
           persist-credentials: false
       - name: Add Leia to PATH
         run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Set up OpenClaw
+      - name: Set up isolated OpenClaw
+        if: matrix.example != 'setup'
         uses: tanaabased/actions/setup-openclaw@v1
         with:
           agent-system: github:tanaabased/openclaw-agent-system#main
+      - name: Install OpenClaw CLI
+        if: matrix.example == 'setup'
+        uses: tanaabased/actions/setup-openclaw@v1
       - name: Set up Bun
         uses: tanaabased/actions/setup-bun@v1
       - name: Install dependencies
@@ -34,6 +38,17 @@ jobs:
       - name: Refresh Homebrew for the installation example
         if: matrix.example == 'setup'
         run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
+      - name: Bootstrap OpenClaw on default paths
+        if: matrix.example == 'setup'
+        shell: bash
+        run: |
+          unset OPENCLAW_PROFILE OPENCLAW_STATE_DIR OPENCLAW_CONFIG_PATH OPENCLAW_WORKSPACE
+          test ! -e "$HOME/.openclaw"
+          openclaw onboard --non-interactive --accept-risk --mode local --auth-choice skip \
+            --gateway-bind loopback --skip-daemon --skip-health --skip-bootstrap --skip-channels \
+            --skip-hooks --skip-search --skip-skills --skip-ui --suppress-gateway-token-output
+          openclaw config set cron.enabled false --strict-json
+          openclaw plugins install npm:@tanaab/openclaw-agent-system@0.10.0 --accept-capabilities
       - name: Run Leia example
         env:
           TMPDIR: ${{ runner.temp }}/temenos-example
@@ -41,7 +56,20 @@ jobs:
           EXAMPLE: ${{ matrix.example }}
         run: |
           mkdir -p "$TMPDIR"
+          if [[ "$EXAMPLE" == setup ]]; then
+            unset OPENCLAW_PROFILE OPENCLAW_STATE_DIR OPENCLAW_CONFIG_PATH OPENCLAW_WORKSPACE
+            umask 077
+            env -u OP_SERVICE_ACCOUNT_TOKEN openclaw gateway run > "$TMPDIR/gateway.log" 2>&1 &
+            export TEMENOS_GATEWAY_PID=$!
+            trap 'kill "$TEMENOS_GATEWAY_PID" 2>/dev/null || true' EXIT
+          fi
           leia "examples/$EXAMPLE/README.md" --shell bash --retry 0
-      - name: Report OpenClaw diagnostics
-        if: failure()
+      - name: Report isolated OpenClaw diagnostics
+        if: failure() && matrix.example != 'setup'
         run: openclaw-diagnostics
+      - name: Report default OpenClaw diagnostics
+        if: failure() && matrix.example == 'setup'
+        run: |
+          unset OPENCLAW_PROFILE OPENCLAW_STATE_DIR OPENCLAW_CONFIG_PATH OPENCLAW_WORKSPACE
+          openclaw --version
+          openclaw config validate --json | jq -e '{valid}'

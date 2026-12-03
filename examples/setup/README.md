@@ -2,7 +2,8 @@
 
 ## What this example does
 
-Install the checked-out TEMENOS workspace once in an isolated OpenClaw profile.
+Install the checked-out TEMENOS workspace once on a fresh runner using the
+default OpenClaw configuration and state paths.
 Resolve its required environment from 1Password and verify the GitHub identity
 binding, agent configuration, Canon skills, and disabled cron.
 
@@ -13,9 +14,10 @@ No repeat installation, model turns, or calls to the embeddings API.
 ## Setup
 
 ```bash
-# should disable automatic cron execution in the isolated profile
+# should keep automatic cron execution disabled during setup
 set -euo pipefail
-openclaw config set cron.enabled false --strict-json
+test -z "${OPENCLAW_PROFILE:-}${OPENCLAW_STATE_DIR:-}${OPENCLAW_CONFIG_PATH:-}"
+test -f "$HOME/.openclaw/openclaw.json"
 openclaw config get cron.enabled --json | jq -e '. == false'
 
 # should validate and store the 1PASSWORD service account credential
@@ -28,9 +30,18 @@ test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" || {
 }
 openclaw agent-system credentials set op --from-env
 
-# should start the isolated OPENCLAW gateway
+# should start the default OPENCLAW gateway
+set -eu
 unset OP_SERVICE_ACCOUNT_TOKEN
-openclaw-gateway start --debug
+deadline=$((SECONDS + 90))
+until openclaw gateway call agents.list --json --timeout 3000 >/dev/null 2>&1; do
+  if ! kill -0 "$TEMENOS_GATEWAY_PID" 2>/dev/null || (( SECONDS >= deadline )); then
+    printf 'The default OpenClaw Gateway exited or did not become ready.\n' >&2
+    exit 1
+  fi
+  sleep 1
+done
+touch "$TMPDIR/gateway-ready"
 
 # should validate the checked-in agent manifest
 set -eu
@@ -48,6 +59,10 @@ cd "$GITHUB_WORKSPACE"
 test ! -e .agent-system/agent.local.yaml
 unset OP_SERVICE_ACCOUNT_TOKEN
 umask 077
+test -f "$TMPDIR/gateway-ready" || {
+  printf 'Cold install blocked: the Gateway readiness check did not pass.\n' >&2
+  exit 1
+}
 openclaw agent-system install --yes --json > "$TMPDIR/install.json"
 jq -e '
   .agentId == "temenos" and .blocked == null and
