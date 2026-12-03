@@ -61,7 +61,6 @@ describe('scripts/backup-drive-task', () => {
         ...process.env,
         PATH: `${workspace}/bin:${process.env.PATH}`,
         AGENT_SYSTEM_GOG: join(workspace, 'bin', 'gog'),
-        TEMENOS_BACKUP_FOLDER_ID: 'fixture-private-folder',
         BACKUP_TEST_MODE: mode,
         BACKUP_TEST_UUID: randomUUID(),
       },

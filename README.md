@@ -45,22 +45,12 @@ With a compatible OpenClaw and Agent System installation, run
 without applying setup. The setup tasks target macOS and use Homebrew, Bun, and
 the public Canon checkout.
 
-The [agent manifest](.agent-system/agent.yaml) declares the account bindings.
-On the deployment host, keep the 1Password environment ID under `environment.op`
-in the ignored `.agent-system/agent.local.yaml`. Set
-`environment.set.TEMENOS_SSH_KEY.from-op` there to the vault item reference.
-Agent System resolves it into `TEMENOS_SSH_KEY`, which Git uses for SSH and
-signing. Keep the private key itself out of YAML.
-
 Workspace update is scheduled for 11:30 p.m. and backup for
 1 a.m., both in scheduler-local time. The updater fast-forwards the workspace,
 installs locked dependencies, and reapplies the agent configuration without
 running setup or Doctor. It does not upgrade OpenClaw.
 
-Backup delivery requires a private Temenos Drive folder. Set its ID in the
-local override under `environment.set.TEMENOS_BACKUP_FOLDER_ID` and provide
-the GoG OAuth bindings in 1Password. GoG uses the
-same account as `EMAIL`. Before enabling backups, verify that the folder is
-readable and writable using TEMENOS’s own managed Google connection. After upload, the job keeps five owned nightly
-backups in that folder and leaves manual backups alone. See
+Before enabling backups, verify that TEMENOS’s managed Google connection can
+read and write the designated private Drive folder. The job keeps five owned
+nightly backups there and leaves manual backups alone. See
 [account readiness](https://github.com/tanaabased/temenos/issues/6) before enabling either job.
