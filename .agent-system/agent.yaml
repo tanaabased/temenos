@@ -3,15 +3,31 @@ schema-version: 1
 agent:
   id: temenos
   name: TEMENOS
-  email: temenos@example.invalid
+  emoji: ✨
+  avatar: avatars/temenos.png
+  email:
+    from-environment: EMAIL
   runtime: codex
-  description: Temenos OpenClaw workspace.
+  description: A time-traveling inquisitor who keeps Tanaab’s code, agents, and humans in order.
 
 setup-host:
   file: ./setup-host.yaml
 
 setup-agent:
   file: ./setup-agent.yaml
+
+automations:
+  file: ./automations.yml
+
+environment:
+  required:
+    - EMAIL
+    - GH_TOKEN
+    - FLAME_IMPERISHABLE
+    - TEMENOS_SSH_KEY
+    - GOG_CREDENTIALS_JSON
+    - GOG_TOKEN_JSON
+    - GOG_KEYRING_PASSWORD
 
 models:
   default:
@@ -28,19 +44,79 @@ models:
     effort: xhigh
 
 git:
+  ssh:
+    private-keys:
+      from-environment: TEMENOS_SSH_KEY
+  signing:
+    key: TEMENOS_SSH_KEY
   worktrees: {}
-  policy:
-    delete-remote-ref: deny
-    force-push: deny
+
+github:
+  username: 5acredflame
+  token: GH_TOKEN
+  config:
+    spinner: disabled
+  ssh-keys:
+    key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
+    title: id_sacred_flame
+  ssh-signing-keys:
+    key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
+    title: id_sacred_flame
+  schema-version: 3
+  runtimes: [openclaw]
+  routing:
+    - 'tanaabased/*'
+    - pirog/me
+    - 'lando/*'
+  issue-pickup:
+    projects:
+      - repository: 'tanaabased/*'
+        limit: 3
+        filters:
+          labels: [truth, judgment]
+        selection:
+          guidance: >-
+            Favor small, concrete Canon drift fixes in recently updated repositories.
+            Do not create issues during pickup.
+      - repository: tanaabased/canon
+        limit: 1
+        milestone:
+          number: 2
+  issue-assignment:
+    allowed:
+      - '@5acredflame'
+      - '@pirog'
+      - '@emoriwan'
+    reviewers:
+      - '@pirog'
+      - '@emoriwan'
+  review-request:
+    review:
+      skill: temenos-review
+    allowed:
+      - '@pirog'
+      - '@emoriwan'
+      - '@smutlord'
+      - '@tanaabot'
+
+google:
+  account:
+    from-environment: EMAIL
+  credential-encoding: base64
+  oauth-client: GOG_CREDENTIALS_JSON
+  oauth-token: GOG_TOKEN_JSON
+  keyring-password: GOG_KEYRING_PASSWORD
+
+memory:
+  search:
+    provider: openai
+    model: text-embedding-3-small
+    api-key: FLAME_IMPERISHABLE
 
 backup:
-  output: .agent-system/backups
   git-ignore: true
   openclaw-state: required
   include:
     - '{MEMORY,DREAMS,BOOTSTRAP}.md'
     - memory/**
     - .private/**
-
-automations:
-  file: ./automations.yml

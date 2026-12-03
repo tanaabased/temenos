@@ -1,0 +1,7 @@
+interface:
+  display_name: 'TEMENOS Review'
+  short_description: 'Review Canon compliance, CI, and test ownership'
+  icon_small: './assets/skill-icon-code.svg'
+  icon_large: './assets/skill-icon-code.svg'
+  brand_color: '#00c88a'
+  default_prompt: 'Use $temenos-review to review the admitted pull request for Canon compliance and test ownership.'

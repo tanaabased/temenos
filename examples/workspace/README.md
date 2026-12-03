@@ -37,7 +37,11 @@ jq -e --arg workspace "$GITHUB_WORKSPACE" '
 openclaw agents list --json | jq -e 'any(.[]; .id == "temenos")'
 
 # should report temenos identity from the workspace
-jq -e '.agentId == "temenos" and .identity.name == "TEMENOS"' "${TMPDIR}/identity.json"
+identity_name="$(sed -n 's/^- Name: //p' "${TMPDIR}/IDENTITY.before.md")"
+test -n "$identity_name" &&
+  jq -e --arg name "$identity_name" '
+    .agentId == "temenos" and .identity.name == $name
+  ' "${TMPDIR}/identity.json"
 
 # should validate the resulting OpenClaw configuration
 openclaw config validate --json | jq -e '.valid == true'

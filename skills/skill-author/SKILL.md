@@ -25,7 +25,7 @@ Temenos persona.
 ## Required reading
 
 Read [Identity](../../IDENTITY.md), [Mission and boundaries](../../SOUL.md),
-[Workspace guidance](../../AGENTS.md), and the [voice draft](../voice/SKILL.md)
+[Workspace guidance](../../AGENTS.md), and the [voice skill](../voice/SKILL.md)
 before drafting or revising a skill. These files own the current Temenos
 context; do not copy it into individual skills or fill in undecided choices.
 
