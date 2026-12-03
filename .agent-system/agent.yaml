@@ -78,12 +78,18 @@ github:
             one qualifies). If no such issue is actionable, select nothing.
             Favor small, concrete Canon drift fixes in recently updated repositories.
             Do not create issues during pickup.
+      - repository: tanaabased/canon
+        limit: 1
+        milestone:
+          number: 2
   issue-assignment:
     allowed:
       - '@5acredflame'
       - '@pirog'
       - '@emoriwan'
   review-request:
+    review:
+      skill: temenos-review
     allowed:
       - '@pirog'
       - '@emoriwan'
