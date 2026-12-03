@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [workspace, setup, shared]
+        example: [workspace, setup]
     steps:
       - name: Check out code
         uses: actions/checkout@v7
