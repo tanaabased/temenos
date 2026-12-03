@@ -18,10 +18,9 @@ test('production configuration declares only disabled OpenClaw maintenance jobs'
   }
 });
 
-test('checked-in setup resolves task files without credential or intake configuration', () => {
+test('checked-in setup resolves task files without enabling GitHub intake', () => {
   assert.equal(manifest.agent.id, 'temenos');
-  for (const key of ['environment', 'github', 'google', 'memory'])
-    assert.equal(manifest[key], undefined);
+  assert.equal(manifest.github?.['issue-assignment'], undefined);
   for (const key of ['setup-host', 'setup-agent']) {
     const { steps } = readYaml(new URL(manifest[key].file, manifestFile));
     for (const { check, apply } of steps) {
@@ -54,7 +53,7 @@ test('backup policy includes private continuity without overriding scratch exclu
     '.scratch/probe',
     '.temp/probe',
     'node_modules/package/index.js',
-    `${manifest.backup.output}/old.tar.gz`,
+    `${manifest.backup.output ?? '.agent-system/backups'}/old.tar.gz`,
   ]) {
     assert.ok(!isIncluded(path), `Unexpected backup inclusion for ${path}`);
   }

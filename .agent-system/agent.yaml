@@ -3,7 +3,8 @@ schema-version: 1
 agent:
   id: temenos
   name: TEMENOS
-  email: temenos@example.invalid
+  email:
+    from-environment: EMAIL
   runtime: codex
   description: Temenos OpenClaw workspace.
   avatar: avatars/temenos.png
@@ -28,14 +29,51 @@ models:
     model: openai/gpt-6.2-sol
     effort: xhigh
 
+environment:
+  required:
+    - EMAIL
+    - GH_TOKEN
+    - FLAME_IMPERISHABLE
+    - TEMENOS_SSH_KEY
+    - GOG_CREDENTIALS_JSON
+    - GOG_TOKEN_JSON
+    - GOG_KEYRING_PASSWORD
+
+memory:
+  search:
+    provider: openai
+    model: text-embedding-3-small
+    api-key: FLAME_IMPERISHABLE
+
 git:
   worktrees: {}
-  policy:
-    delete-remote-ref: deny
-    force-push: deny
+  ssh:
+    private-keys:
+      from-environment: TEMENOS_SSH_KEY
+  signing:
+    key: TEMENOS_SSH_KEY
+
+github:
+  username: 5acredflame
+  token: GH_TOKEN
+  ssh-keys:
+    key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
+    title: id_sacred_flame
+  ssh-signing-keys:
+    key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
+    title: id_sacred_flame
+  config:
+    spinner: disabled
+
+google:
+  account:
+    from-environment: EMAIL
+  credential-encoding: base64
+  oauth-client: GOG_CREDENTIALS_JSON
+  oauth-token: GOG_TOKEN_JSON
+  keyring-password: GOG_KEYRING_PASSWORD
 
 backup:
-  output: .agent-system/backups
   git-ignore: true
   openclaw-state: required
   include:

@@ -7,6 +7,7 @@ configuration, Canon skill availability, and disabled cron.
 
 ## What it doesn't do
 
+The example temporarily omits live account bindings from the manifest.
 No repeat installation, live credentials, or model turns. The
 [backup example](../backup/README.md) covers recovery from synthetic state.
 
@@ -16,6 +17,18 @@ No repeat installation, live credentials, or model turns. The
 # should install the checked-in manifest without credentials
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
+manifest=.agent-system/agent.yaml
+cp "$manifest" "$TMPDIR/setup-agent.yaml"
+trap 'cp "$TMPDIR/setup-agent.yaml" "$manifest"' EXIT
+bun -e '
+  const file = Bun.file(process.argv[1]);
+  const manifest = Bun.YAML.parse(await file.text());
+  manifest.agent.email = "temenos@example.invalid";
+  for (const key of ["environment", "github", "google", "memory"]) delete manifest[key];
+  delete manifest.git.ssh;
+  delete manifest.git.signing;
+  await Bun.write(file, JSON.stringify(manifest));
+' "$manifest"
 openclaw config set cron.enabled false --strict-json
 openclaw agent-system validate
 openclaw agent-system install --yes --json > "$TMPDIR/install.json"
@@ -37,5 +50,7 @@ openclaw plugins inspect tanaab --runtime --json | jq -e '
   (.install.acceptedSurface.skills | length) > 0
 '
 openclaw config get cron.enabled --json | jq -e '. == false'
+cp "$TMPDIR/setup-agent.yaml" "$manifest"
+trap - EXIT
 test -z "$(git status --short --untracked-files=all)"
 ```

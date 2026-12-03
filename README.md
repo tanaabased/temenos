@@ -6,7 +6,7 @@
 
 <p align="center">Temenos is an OpenClaw workspace with an Agent System scaffold.</p>
 
-It does not connect live accounts or activate production automations.
+Live accounts require deployment credentials. The checked-in automations are disabled.
 
 Use the [skill author guide](skills/skill-author/SKILL.md) to write Temenos-local
 skills. The [voice skill](skills/voice/SKILL.md) explains how to write replies
@@ -32,15 +32,20 @@ With a compatible OpenClaw and Agent System installation, run
 without applying setup. The setup tasks target macOS and use Homebrew, Bun, and
 the public Canon checkout.
 
-The [local overlay example](.agent-system/agent.local.yaml.example) documents
-account bindings for deployment. Keep the real overlay local. The checked-in
-jobs are disabled: workspace update is scheduled for 11:30 p.m. and backup for
+The [agent manifest](.agent-system/agent.yaml) declares the account bindings.
+On the deployment host, keep the 1Password environment ID under `environment.op`
+and the private key reference under `environment.set.TEMENOS_SSH_KEY` in the
+ignored `.agent-system/agent.local.yaml`. That file supplies private values;
+it does not need to repeat the account bindings.
+
+Workspace update is scheduled for 11:30 p.m. and backup for
 1 a.m., both in scheduler-local time. The updater fast-forwards the workspace,
 installs locked dependencies, and reapplies the agent configuration without
 running setup or Doctor. It does not upgrade OpenClaw.
 
 Backup delivery requires a private Temenos Drive folder. Set its ID in the
-local overlay and provide the GoG OAuth bindings in 1Password. GoG uses the
+local override under `environment.set.TEMENOS_BACKUP_FOLDER_ID` and provide
+the GoG OAuth bindings in 1Password. GoG uses the
 same account as `EMAIL`. Before enabling backups, verify that the folder is
 readable and writable using TEMENOS’s own managed Google connection. After upload, the job keeps five owned nightly
 backups in that folder and leaves manual backups alone. See
