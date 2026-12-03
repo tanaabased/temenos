@@ -18,9 +18,8 @@ test('production configuration declares only disabled OpenClaw maintenance jobs'
   }
 });
 
-test('checked-in setup resolves task files without enabling GitHub intake', () => {
+test('checked-in setup resolves task files', () => {
   assert.equal(manifest.agent.id, 'temenos');
-  assert.equal(manifest.github?.['issue-assignment'], undefined);
   for (const key of ['setup-host', 'setup-agent']) {
     const { steps } = readYaml(new URL(manifest[key].file, manifestFile));
     for (const { check, apply } of steps) {

@@ -62,6 +62,33 @@ github:
   ssh-signing-keys:
     key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKuZGelI1NIRM489oRxD7aVSuzC2LeJnPB9Z6reb/i6t'
     title: id_sacred_flame
+  schema-version: 3
+  runtimes: [openclaw]
+  routing:
+    - 'tanaabased/*'
+    - pirog/me
+    - 'lando/*'
+  issue-pickup:
+    projects:
+      - repository: 'tanaabased/*'
+        limit: 3
+        selection:
+          guidance: >-
+            Select only existing issues with the truth or judgment label (either
+            one qualifies). If no such issue is actionable, select nothing.
+            Favor small, concrete Canon drift fixes in recently updated repositories.
+            Do not create issues during pickup.
+  issue-assignment:
+    allowed:
+      - '@5acredflame'
+      - '@pirog'
+      - '@emoriwan'
+  review-request:
+    allowed:
+      - '@pirog'
+      - '@emoriwan'
+      - '@smutlord'
+      - '@tanaabot'
 
 google:
   account:
