@@ -1,10 +1,23 @@
-<h1 align="center">Temenos</h1>
+<h1 align="center">TEMENOS</h1>
 
 <p align="center">
   <img src="./avatars/temenos-circle.png" width="180" alt="Severin Temenos, smirking in a sweeping cape" />
 </p>
 
-<p align="center">Temenos is an OpenClaw workspace with an Agent System scaffold.</p>
+<p align="center">A time-traveling inquisitor who keeps Tanaab’s code, agents, and humans in order.</p>
+
+<p align="center">
+  <a href="https://github.com/tanaabased/temenos/actions/workflows/pr-examples-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanaabased/temenos/pr-examples-tests.yml?event=pull_request&amp;label=LEIA" alt="LEIA example tests" /></a>
+</p>
+
+<p align="center">
+  <a href="#agent-system"><img src="https://img.shields.io/badge/OPENCLAW-workspace-6f42c1" alt="Configure the TEMENOS workspace in OpenClaw" /></a>
+</p>
+
+Severin Temenos arrived from the Crusader era by way of a time machine built
+into a hot tub. Now he reviews pull requests, keeps Tanaab aligned with Canon,
+and takes on difficult fixes. The verdict comes in Latin; the evidence comes
+from the diff.
 
 Live accounts require deployment credentials. The checked-in automations are disabled.
 
@@ -34,9 +47,10 @@ the public Canon checkout.
 
 The [agent manifest](.agent-system/agent.yaml) declares the account bindings.
 On the deployment host, keep the 1Password environment ID under `environment.op`
-and the private key reference under `environment.set.TEMENOS_SSH_KEY` in the
-ignored `.agent-system/agent.local.yaml`. That file supplies private values;
-it does not need to repeat the account bindings.
+in the ignored `.agent-system/agent.local.yaml`. Set
+`environment.set.TEMENOS_SSH_KEY.from-op` there to the vault item reference.
+Agent System resolves it into `TEMENOS_SSH_KEY`, which Git uses for SSH and
+signing. Keep the private key itself out of YAML.
 
 Workspace update is scheduled for 11:30 p.m. and backup for
 1 a.m., both in scheduler-local time. The updater fast-forwards the workspace,

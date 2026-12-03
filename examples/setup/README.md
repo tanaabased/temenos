@@ -8,8 +8,7 @@ configuration, Canon skill availability, and disabled cron.
 ## What it doesn't do
 
 The example temporarily omits live account bindings from the manifest.
-No repeat installation, live credentials, or model turns. The
-[backup example](../backup/README.md) covers recovery from synthetic state.
+No repeat installation, live credentials, or model turns.
 
 ## Testing
 
