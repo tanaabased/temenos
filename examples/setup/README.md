@@ -2,54 +2,107 @@
 
 ## What this example does
 
-Install TEMENOS once in an isolated OpenClaw profile. Verify the agent
-configuration, Canon skill availability, and disabled cron.
+Install the checked-out TEMENOS workspace once in an isolated OpenClaw profile.
+Resolve its required environment from 1Password and verify the GitHub identity
+binding, agent configuration, Canon skills, and disabled cron.
 
 ## What it doesn't do
 
-The example temporarily omits live account bindings from the manifest.
-No repeat installation, live credentials, or model turns.
+No repeat installation, model turns, or calls to the embeddings API.
+
+## Setup
+
+```bash
+# should disable automatic cron execution in the isolated profile
+set -euo pipefail
+openclaw config set cron.enabled false --strict-json
+openclaw config get cron.enabled --json | jq -e '. == false'
+
+# should validate and store the 1PASSWORD service account credential
+set -eu
+cd "$GITHUB_WORKSPACE"
+test ! -e .agent-system/agent.local.yaml
+test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" || {
+  printf 'OP_SERVICE_ACCOUNT_TOKEN is missing; check the TEMENOSKEY Actions secret.\n' >&2
+  exit 1
+}
+openclaw agent-system credentials set op --from-env
+
+# should start the isolated OPENCLAW gateway
+set -eu
+unset OP_SERVICE_ACCOUNT_TOKEN
+openclaw-gateway start --debug
+touch "$TMPDIR/gateway-ready"
+
+# should validate the checked-in agent manifest
+set -eu
+cd "$GITHUB_WORKSPACE"
+unset OP_SERVICE_ACCOUNT_TOKEN
+openclaw agent-system validate
+```
 
 ## Testing
 
 ```bash
-# should install the checked-in manifest without credentials
-set -euo pipefail
+# should complete one cold install using the stored credential
+set -eu
 cd "$GITHUB_WORKSPACE"
-manifest=.agent-system/agent.yaml
-cp "$manifest" "$TMPDIR/setup-agent.yaml"
-trap 'cp "$TMPDIR/setup-agent.yaml" "$manifest"' EXIT
-bun -e '
-  const file = Bun.file(process.argv[1]);
-  const manifest = Bun.YAML.parse(await file.text());
-  manifest.agent.email = "temenos@example.invalid";
-  for (const key of ["environment", "github", "google", "memory"]) delete manifest[key];
-  delete manifest.git.ssh;
-  delete manifest.git.signing;
-  await Bun.write(file, JSON.stringify(manifest));
-' "$manifest"
-openclaw config set cron.enabled false --strict-json
-openclaw agent-system validate
+test ! -e .agent-system/agent.local.yaml
+unset OP_SERVICE_ACCOUNT_TOKEN
+umask 077
+test -f "$TMPDIR/gateway-ready" || {
+  printf 'Cold install blocked: the Gateway readiness check did not pass.\n' >&2
+  exit 1
+}
 openclaw agent-system install --yes --json > "$TMPDIR/install.json"
 jq -e '
   .agentId == "temenos" and .blocked == null and
-  ((.unattempted // []) | length == 0) and
+  ((.unattempted // []) | length == 0)
+' "$TMPDIR/install.json"
+
+# should bind the verified GITHUB identity
+jq -e '
+  any(.outcomes[]; .component == "github" and
+    (.code == "set-openclaw-github-profile" or .code == "openclaw-github-binding-unchanged"))
+' "$TMPDIR/install.json"
+
+# should report every expected setup step
+jq -e '
   ([.outcomes[] | select(.component == "setup") | .stepId] | unique) ==
     ["brew-dependencies", "canon-checkout", "canon-plugin", "openclaw-config", "workspace-memory"]
 ' "$TMPDIR/install.json"
+
+# should create the workspace memory files
+set -eu
+cd "$GITHUB_WORKSPACE"
 test -d memory
 test -f MEMORY.md
+
+# should leave a valid OPENCLAW configuration
+set -euo pipefail
 openclaw config validate --json | jq -e '.valid == true'
+
+# should configure TEMENOS's identity, model, tool profile, and recall
+set -euo pipefail
 openclaw config get agents.entries.temenos --json | jq -e '
   .name == "TEMENOS" and .model.primary == "openai/gpt-6.2-sol" and
   .tools.profile == "coding" and .memory.search.rememberAcrossConversations
 '
+
+# should expose CANON skills through the loaded plugin
+set -euo pipefail
 openclaw plugins inspect tanaab --runtime --json | jq -e '
   .plugin.id == "tanaab" and .plugin.enabled and
   (.install.acceptedSurface.skills | length) > 0
 '
+
+# should keep cron disabled after installation
+set -euo pipefail
 openclaw config get cron.enabled --json | jq -e '. == false'
-cp "$TMPDIR/setup-agent.yaml" "$manifest"
-trap - EXIT
-test -z "$(git status --short --untracked-files=all)"
+
+# should preserve the clean checkout
+set -eu
+cd "$GITHUB_WORKSPACE"
+status=$(git status --short --untracked-files=all)
+test -z "$status"
 ```
