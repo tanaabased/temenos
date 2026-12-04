@@ -93,7 +93,6 @@ github:
       - '@emoriwan'
     reviewers:
       - '@pirog'
-      - '@emoriwan'
   review-request:
     review:
       skill: temenos-review
