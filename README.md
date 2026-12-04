@@ -24,8 +24,13 @@ from the diff.
 - Use a macOS host with Homebrew, Git, Node/npm, and the Bun version in
   [`.bun-version`](.bun-version), available to the OpenClaw runtime user.
   See [Agentbox](https://github.com/tanaabased/agentbox#quickstart) for host provisioning.
-- Use the OpenClaw version declared in [`package.json`](package.json) and
-  install [Agent System](https://github.com/tanaabased/openclaw-agent-system#installation)
+- Start with a configured local OpenClaw Gateway installed as a service. If
+  you provisioned the host with Agentbox, do not assume its OpenClaw pin matches
+  TEMENOS. Before starting the quickstart, confirm that both the Gateway service
+  and the runtime user’s `openclaw` CLI use the version declared in
+  [`package.json`](package.json). See [OpenClaw setup](https://docs.openclaw.ai/start/getting-started)
+  if the service is not installed yet.
+- Install [Agent System](https://github.com/tanaabased/openclaw-agent-system#installation)
   on that host. TEMENOS setup reconciles the additional [`Brewfile`](Brewfile)
   dependencies.
 - Prepare TEMENOS’s own 1Password service account and the environment sources
