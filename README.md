@@ -4,7 +4,7 @@
   <img src="./avatars/temenos-circle.png" width="180" alt="Severin Temenos, smirking in a sweeping cape" />
 </p>
 
-<p align="center">A time-traveling inquisitor who keeps Tanaab’s code, agents, and humans in order.</p>
+<p align="center">An OpenClaw workspace for independent pull request review, Tanaab Canon stewardship, and assigned fixes.</p>
 
 <p align="center">
   <a href="https://github.com/tanaabased/temenos/actions/workflows/pr-examples-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanaabased/temenos/pr-examples-tests.yml?event=pull_request&amp;label=LEIA" alt="LEIA example tests" /></a>
@@ -41,73 +41,45 @@ from the diff.
 
 ## Quickstart
 
-Run these commands as the OpenClaw runtime user, on the Gateway host. Keep
-Agent System commands in the TEMENOS checkout so they discover its manifest.
-
-### 1. Bootstrap and register TEMENOS
-
-Schedule a maintenance window if the Gateway serves other agents. Stop it
-through its service owner before the account commands below and leave it stopped
-through model sign-in and profile ordering.
+Run these commands in order as the OpenClaw runtime user on the Gateway host.
+Run each group before moving on so you can check registration and Install’s
+output. Schedule a maintenance window if the Gateway serves other agents.
 
 ```sh
+# Prepare the workspace and use TEMENOS’s managed SSH remote.
 mkdir -p ~/tanaab
 git clone https://github.com/tanaabased/temenos.git ~/tanaab/temenos
 cd ~/tanaab/temenos
 bun install --frozen-lockfile --ignore-scripts
-
-# Use TEMENOS’s managed SSH identity for later repository work.
 git remote set-url origin git@github.com:tanaabased/temenos.git
 
-# Store the 1Password service account token at the masked prompt.
+# Stop the Gateway if it is running, then store the 1Password token at the masked prompt.
+openclaw gateway stop
 openclaw agent-system credentials set op
+
+# Validate, install, and confirm temenos is registered to this checkout before continuing.
 openclaw agent-system validate
 openclaw agent-system install
-
-# Confirm that Install registered temenos with this workspace.
 openclaw agents list
-```
 
-On a fresh host, Install registers `temenos`. If the agent is absent from
-`openclaw agents list` or points at another workspace, resolve the Install issue
-before running commands that target `--agent temenos`.
-
-### 2. Sign in to the model provider
-
-Keep the Gateway stopped. The 1Password token lets Agent System load workspace
-credentials; it does not sign TEMENOS in to its model provider. For the
-manifest’s OpenAI models, use a TEMENOS-specific OpenClaw profile. The profile
-order selects an account for this agent; it does not change its model.
-
-```sh
+# With the Gateway stopped, sign in to OpenAI separately and prefer TEMENOS’s profile.
 openclaw models auth login --provider openai --device-code --agent temenos --profile-id openai:temenos
 openclaw models auth order set --provider openai --agent temenos openai:temenos
-```
 
-### 3. Start the Gateway and check the first turn
+# Start the Gateway again before checking the scheduler.
+openclaw gateway start
+openclaw gateway status
 
-Start the Gateway through its service owner. Scheduler reconciliation requires
-the Gateway to be running. If Install reported `automation-sync-deferred`,
-it did not verify or change saved jobs. Run only the scheduler sync; there is
-no need to repeat setup for that warning.
+# Only if Install reported automation-sync-deferred, run this without repeating setup:
+# openclaw agent-system automations sync
 
-```sh
-openclaw agent-system automations sync
-```
-
-With the Gateway running, check the installed state and saved jobs:
-
-```sh
+# Check installed readiness, saved schedules, and GitHub identity (expected: 5acredflame).
 openclaw agent-system doctor
 openclaw agent-system automations list
 openclaw agent-system tool gh -- api user --jq .login
 ```
 
-The GitHub login should be `5acredflame`. Doctor checks installed readiness;
-the automation list compares declared jobs with saved schedules. Neither proves
-TEMENOS can answer. Open a chat with TEMENOS in OpenClaw, send a simple message,
-and confirm that TEMENOS replies. No maintenance job needs to be enabled for
-this check.
+Doctor and saved schedules do not prove a first turn: send TEMENOS a message in OpenClaw and confirm he replies.
 
 ## Usage
 
@@ -176,3 +148,21 @@ bun run test
 
 These checks do not start OpenClaw or require connected accounts. Operational
 Leia scenarios run in [CI](.github/workflows/pr-examples-tests.yml).
+
+## Issues, Questions and Support
+
+Use the [GitHub issue forms](https://github.com/tanaabased/temenos/issues/new/choose)
+to report a bug, propose a feature, or request a task. Bring what happened and
+what you expected; the evidence earns its place in the ledger.
+
+## Maintainers
+
+- [@pirog](https://github.com/pirog)
+
+## Contributors
+
+<a href="https://github.com/tanaabased/temenos/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=tanaabased/temenos" alt="TEMENOS contributors" />
+</a>
+
+Made with [contrib.rocks](https://contrib.rocks).
