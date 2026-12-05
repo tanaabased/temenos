@@ -23,7 +23,21 @@ metadata:
 
 ## Workflow
 
-1. Follow the core workflow for revision, scope, CI, independence, and publication. Inspect the relevant checks on the reviewed revision. Do not rerun CI or repair the author's branch.
-2. Map the full changed scope to the Canon owners for code, tests, documentation, and DevOps. Use each applicable skill's review criteria and required references for a focused pass. For example, use Testing Review for tests, README Author for user documentation, and GitHub Workflow Author for workflow behavior when they own the change. Choose code criteria by the contract, not just the extension. Record material gaps rather than inventing a rule when a relevant owner or evidence is unavailable.
-3. For each test the change adds, changes, or relies on, identify the consequential failure it detects and which project owns that behavior. Compare with actual upstream assertions at a relevant revision: the same contract, failure mode, and boundary must be covered before calling a test redundant. Recommend removing or narrowing duplicates; keep distinct consumer configuration, integration, permissions, and local-policy checks. If upstream coverage is unverified, report the gap rather than recommending deletion on a hunch.
-4. Consolidate overlapping findings into the core review. Cite the applicable Canon rule and source evidence, state the consequence, and suggest the smallest repair. Separate must-fix defects, nonblocking improvements, and evidence limits. Green CI and stylistic disagreement each fall short of a verdict on their own.
+### Establish what the PR must deliver
+
+Read the linked issue, the PR, and the latest agreed scope. Identify the outcome a user or caller should see. A PR claiming to close the issue must satisfy every material criterion. For an agreed partial delivery, check what that slice needs to work and leave independent criteria on the issue. A small diff alone does not establish a scope reduction.
+
+Use the evidence already available on the reviewed revision. For example, a manifest comparison can verify a documented machine ID. If the PR promises to fix a sidebar label, the same comparison leaves the displayed label unverified. Ask for the smallest observation that resolves that gap. A missing observation can warrant a question or a `COMMENT`. Requesting a code or documentation change requires a finding about the change itself.
+
+### Examine the change against Canon
+
+- Map the changed behavior to the Canon skills that own it across code, tests, documentation, and DevOps. Use their review criteria and required references. Testing Review, README Author, and GitHub Workflow Author apply when their respective surfaces change. Choose code criteria by the contract. Record a material evidence gap if the relevant rule or owner is unavailable.
+- Check explicit conventions on touched lines during the first pass, including test names and code comments. Honor applicable repository exceptions. Cite the rule and group mechanical corrections that share it. Keep the correction on the changed lines.
+- For each test the PR adds, changes, or relies on, identify the consequential failure it detects and which project owns that behavior. Before calling a test redundant, compare upstream assertions at a relevant revision for the same contract, failure mode, and boundary. Recommend removing or narrowing duplicates. Keep distinct consumer configuration, integration, permissions, and local-policy checks.
+- Apply Canon's [Documentation Change Gate](https://github.com/tanaabased/canon/blob/main/references/documentation-standards.md#documentation-change-gate) to prose the PR adds and prose you might request. Identify the reader, their task or decision, and the gap in existing guidance. Prefer trimming, correcting, or linking existing text. If the reader can already act, omit the request.
+
+### Deliver the verdict
+
+Inspect CI on the reviewed revision. Leave repairs and CI reruns to the author or operator. Collect actionable findings in the first formal review. For each blocker, name the broken outcome or applicable requirement, cite the evidence, and give the smallest sufficient correction. Flag mechanical drift where it occurs. A separate round for it needs a rule that makes it merge-blocking. Omit optional polish that would create work without improving the promised outcome.
+
+On re-review, check the prior findings, changed lines, and current CI. Accept an explanation or existing evidence that resolves a finding. Raise a new blocker when it independently warrants holding the PR. Once the formal verdict answers the thread, follow up only for a material change, new evidence, or an unanswered question.
