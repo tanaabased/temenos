@@ -1,27 +1,55 @@
 import { expect, test } from 'bun:test';
-import { fileURLToPath } from 'node:url';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
 import { buildTestCatalog, discoverTests } from '@tanaab/actions/test-discovery';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const path = 'skills/pr-labeling-migration-plan/references';
+const workflow = `on:
+  pull_request:
+    types: [labeled, synchronize]
+jobs:
+  discover:
+    steps:
+      - uses: tanaabased/actions/test-discovery@fixture
+        with:
+          patterns: examples/*/README.md
+          prefix: 'ci:'
+`;
 
-test('inactive drafts select each Leia journey under a distinct prefix', async () => {
-  const catalog = await buildTestCatalog({ root, path });
-  expect(catalog.complete).toBe(true);
-  expect(catalog.labels.toSorted()).toEqual(['ci-openclaw:workspace', 'ci-setup:setup']);
-  expect(catalog.workflows.map(({ rerunsOnPush }) => rerunsOnPush)).toEqual([true, true]);
-
-  const labels = ['ci-openclaw:workspace', 'ci-setup:setup'];
-  for (const { steps } of catalog.workflows) {
-    for (const { patterns, prefix } of steps) {
-      const id = prefix === 'ci-openclaw:' ? 'workspace' : 'setup';
-      const matching = labels.find((label) => label === prefix + id);
-      const other = labels.filter((label) => label !== matching);
-      expect((await discoverTests({ root, patterns, prefix, labels: [matching] })).files).toEqual([
-        `examples/${id}/README.md`,
-      ]);
-      expect((await discoverTests({ root, patterns, prefix, labels: other })).files).toEqual([]);
+test('capability directories select only their runnable examples', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'labeling-plan-'));
+  const paths = [
+    'examples/import/README.md',
+    'examples/export/README.md',
+    'examples/round-trip/README.md',
+  ];
+  try {
+    const files = {
+      '.github/workflows/selected.yml': workflow,
+      'examples/import/README.md': '',
+      'examples/export/README.md': '',
+      'examples/round-trip/README.md': '',
+      'examples/export/fixtures/README.md': '',
+      'test/fast.spec.js': '',
+    };
+    for (const [path, content] of Object.entries(files)) {
+      const file = join(root, path);
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, content);
     }
+    const catalog = await buildTestCatalog({ root });
+    expect(catalog.complete).toBe(true);
+    expect(catalog.labels.toSorted()).toEqual(['ci:export', 'ci:import', 'ci:round-trip']);
+    const [lane] = catalog.workflows;
+    expect(lane.rerunsOnPush).toBe(true);
+    const [{ patterns, prefix }] = lane.steps;
+    const select = async (labels) =>
+      (await discoverTests({ root, patterns, prefix, labels })).files.toSorted();
+    expect(await select(['ci:export'])).toEqual([paths[1]]);
+    expect(await select(['ci:export', 'ci:import', 'ci:round-trip'])).toEqual(paths.toSorted());
+    expect(await select(['unrelated'])).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

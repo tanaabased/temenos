@@ -16,40 +16,75 @@ metadata:
 
 # PR Labeling Migration Plan
 
-Use this skill to turn a test inventory into a PR labeling migration plan. It
-joins Canon's [Testing Review](https://github.com/tanaabased/canon/tree/main/skills/testing-review)
-and [GitHub Workflow Author](https://github.com/tanaabased/canon/tree/main/skills/github-workflow-author).
-Read their applicable guidance: they own test value and workflow design,
-respectively. This skill owns the coverage handoff between them, not label writes
-or activation.
+Given a repository and revision, recommend how to adopt PR Labeler and Test
+Discovery. Audit the repo and draft a plan; do not move code or tests, apply
+labels, change required checks, or activate CI. Use Canon's
+[Testing Review](https://github.com/tanaabased/canon/tree/main/skills/testing-review)
+for coverage and test value and
+[GitHub Workflow Author](https://github.com/tanaabased/canon/tree/main/skills/github-workflow-author)
+for workflow design. Use [capability examples](references/capability-examples.md)
+to compare patterns, not to infer anything about the target.
 
-1. Pin the audited revision. Find runnable tests and examples from commands, test
-   roots, workflow YAML, and example guides. Classify the actual behavior boundary
-   (unit, component, installed journey, or static validation), not the extension.
-   For each suite, record triggers, runner/runtime, setup, credentials, elapsed
-   setup and test time separately, and the check names. Compare like revisions.
-   Mark missing timing, policies, and unrun surfaces explicitly.
-2. Keep cheap suites bundled and always on. Name the small set of critical
-   behaviors that baseline protects. Don't fragment a fast suite to gain
-   theoretical selectivity. Group costly tests by user capability and partition
-   workflows by runtime and trust: OpenClaw, Codex, and runtime-independent
-   suites only where they exist. Use a matrix only when lanes can share the same
-   unconditional preparation.
-3. Draft YAML outside `.github/workflows`. Use literal discovery patterns and
-   prefixes the catalog can read. Check the matched files and cross-workflow
-   fanout; distinguish an empty selection from incomplete evidence. Plan for
-   group labels alone, the separate done label, and a subsequent push. Keep
-   label selection separate from authority to run credentialed code. Pin the
-   hosted action to a verified ref containing Test Discovery, separate from
-   the package install and its lockfile resolution.
-4. Deliver the draft workflows, a before/after coverage map with a destination
-   and trigger for every current suite, and a migration checklist. Identify
-   current and proposed check names and who can verify which are required. Do not
-   replace a required gate with a skippable selection or remove installed safety
-   coverage before its replacement is proven. Document pilot and rollback proof.
-   Don't activate workflows, mutate check rules, apply labels, or run hosted
-   credentialed tests under this skill alone.
+## Find the expensive work
 
-[Temenos pilot artifacts](references/temenos-pilot.md) show the handoff. Use the
-pilot to decide whether to propose this skill or its checklist for Canon; do not
-publish there as part of the audit.
+- Pin the revision. Trace workflow jobs and test commands to runnable tests and
+  examples, the user behaviors they assert, and the code, fixtures, and shared
+  setup that can affect them. Record where each runs now and the runner,
+  runtime, trust boundary, and check names. Distinguish verified merge
+  requirements from observed check names; make unknowns explicit.
+- Prefer comparable recent CI step timings. Separate runner wait, bootstrap,
+  and execution; for a long scenario, separate setup from behavior steps when
+  the logs permit. If timings are missing, measure only when authorized and
+  safe; otherwise mark costs unknown and specify what to measure. Keep the
+  entire fast suite always on if it is cheap enough. Retain an unconditional
+  risk-based smoke baseline and all existing required coverage.
+- Compare the current suite with a few representative changes, including a
+  narrow change and a change to shared code. Estimate the selected work and
+  duplicate setup compared with a full run. A small fraction of expensive work
+  on a narrow PR is a goal, not a label-count quota or a reason to miss coverage.
+
+## Scope the slow examples
+
+- Start with a user-visible capability and independently verifiable outcome,
+  not a runner, file count, or internal helper. Find assertions bolted onto a
+  long scenario merely to reuse its setup. Split where each new scenario can
+  stand alone, own its fixtures and cleanup, and be selected for a different
+  change. Keep a journey intact where the sequence itself is the contract.
+- Trace each capability from its entry point (for a CLI, start with a command
+  or subcommand) to the code that implements it. If unrelated capabilities
+  share a file, suggest the smallest test, fixture, or code move that makes
+  the boundary legible. Keep genuinely shared plumbing shared and map changes
+  to it to all affected capabilities. Do not propose a rewrite just to match
+  the test directory tree.
+- Co-locate independently runnable scenarios for the same capability under a
+  stable, distinctive directory basename. Test Discovery derives the group
+  from the file's **immediate parent**, not the filename or full path. Use
+  capability names for directory basenames and behavior names for files where
+  the harness permits. Check for basename collisions under one prefix and for
+  intentional or accidental fanout across workflows. Use a prefix to
+  distinguish independently triggered workflow families where needed.
+- Group jobs or workflows by compatible runner, runtime, setup, and trust, not
+  one workflow per label by default. Share setup when selected scenarios can
+  run in isolation on the same runner; use a downstream matrix only for lanes
+  with the same unconditional setup when parallelism earns the extra starts.
+  Keep discovery visible to the catalog. Never let a label authorize secrets.
+
+## Deliver and check the proposal
+
+- Return a before/after coverage map: each existing suite or scenario, split
+  assertions and their destinations where applicable, source paths, timing
+  evidence, old/new job and trigger, expected labels, and required checks.
+  Include concrete old/new paths for proposed moves and explain why the
+  chosen layout beats retaining or splitting the old one.
+- Draft workflow YAML outside `.github/workflows` in the target tree. Use
+  explicit discovery calls with literal patterns; pin the hosted action to a
+  verified ref independently of the local package resolution. Check catalog
+  completeness, exact file matches for narrow and combined selections, no
+  unintended matches, and which jobs consume the results. Check the design for
+  group labels alone, the separate done marker, and later pushes; local matches
+  do not prove GitHub delivery.
+- Give migration, validation, and rollback steps, including who can verify
+  required checks and what remains unknown. Keep existing checks until the
+  replacement is proven; never substitute a skippable job for a required gate.
+  Use only separately authorized hosted trials. If no meaningful split is
+  justified, return the evidence and recommend keeping the current layout.
