@@ -52,11 +52,10 @@ Use the same immutable snapshot for inventory and preview. The helper does
 not authenticate PR evidence or supply human risk judgment on its own.
 
 `@tanaab/actions/test-discovery` provides the test catalog and resolves selected
-labels to files. The catalog only reports direct discovery steps. The helper
-also parses the workflow YAML to detect discovery jobs with strategy matrices
-and reusable jobs in `pull_request.labeled` workflows, which could otherwise
-leave an incomplete catalog looking complete. This local check imports `yaml`
-directly, so Temenos declares it rather than relying on a transitive dependency.
+labels to files. Use its `complete` flag, workflow diagnostics, and unresolved
+step inputs to distinguish an incomplete catalog from a complete empty one.
+Actions reports discovery matrices and reusable calls that might hide
+discovery; Temenos does not parse the workflow YAML again.
 
 ## Select and write
 

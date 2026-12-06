@@ -127,6 +127,15 @@ describe('skills/pr-labeler/inventory', () => {
       evidenceComplete: false,
     });
     assert.equal(result.ready, false);
+    assert.deepEqual(catalog.diagnostics, [
+      { workflow: '.github/workflows/dynamic.yml', job: 'discover', reason: 'matrix' },
+      {
+        workflow: '.github/workflows/dynamic.yml',
+        job: 'indirect',
+        reason: 'reusable-workflow',
+        uses: 'example/repo/.github/workflows/suite.yml@main',
+      },
+    ]);
     for (const concern of ['matrix', 'reusable workflow', 'dynamic patterns', 'diff']) {
       assert.ok(
         result.issues.some((issue) => issue.includes(concern)),

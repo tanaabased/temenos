@@ -1,12 +1,11 @@
-import { lstat, readFile, readdir } from 'node:fs/promises';
+import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { buildTestCatalog, discoverTests } from '@tanaab/actions/test-discovery';
-import { parse } from 'yaml';
 
 const fold = (label) => label.toLowerCase();
 
-async function unsupportedWorkflows(root) {
+async function verifyWorkflowPaths(root) {
   const github = join(root, '.github');
   const directory = join(github, 'workflows');
   for (const path of [github, directory]) {
@@ -14,34 +13,24 @@ async function unsupportedWorkflows(root) {
       if (error.code === 'ENOENT') return null;
       throw error;
     });
-    if (!info) return [];
+    if (!info) return;
     if (!info.isDirectory()) throw new Error('Workflow path is not a regular directory');
   }
-  const issues = [];
   const entries = await readdir(directory, { withFileTypes: true });
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-    if (!/\.ya?ml$/i.test(entry.name)) continue;
-    if (!entry.isFile()) throw new Error(`Non-regular workflow: ${entry.name}`);
-    const workflow = parse(await readFile(join(directory, entry.name), 'utf8'), {
-      schema: 'failsafe',
-    });
-    if (!workflow?.on?.pull_request?.types?.includes?.('labeled')) continue;
-    for (const [job, definition] of Object.entries(workflow.jobs ?? {})) {
-      if (definition.uses) issues.push(`${entry.name}/${job}: reusable workflow not expanded`);
-      const discovery = definition.steps?.some((step) =>
-        /^(?:tanaabased\/actions\/test-discovery@.+|\.\/test-discovery)$/i.test(step.uses),
-      );
-      if (discovery && definition.strategy?.matrix) {
-        issues.push(`${entry.name}/${job}: matrix not expanded`);
-      }
+  for (const entry of entries) {
+    if (/\.ya?ml$/i.test(entry.name) && !entry.isFile()) {
+      throw new Error(`Non-regular workflow: ${entry.name}`);
     }
   }
-  return issues;
 }
 
 export async function inspectInventory(root) {
-  const issues = await unsupportedWorkflows(root);
+  await verifyWorkflowPaths(root);
   const catalog = await buildTestCatalog({ root });
+  const issues = catalog.diagnostics.map(
+    ({ workflow, job, reason, uses }) =>
+      `${workflow}/${job}: ${reason === 'reusable-workflow' ? 'reusable workflow' : reason} not expanded${uses ? ` (${uses})` : ''}`,
+  );
   for (const { workflow, steps } of catalog.workflows) {
     for (const { job, index, unresolved } of steps) {
       if (unresolved.length) {
@@ -49,7 +38,7 @@ export async function inspectInventory(root) {
       }
     }
   }
-  return { ...catalog, complete: catalog.complete && issues.length === 0, issues };
+  return { ...catalog, issues };
 }
 
 export async function previewTests(root, catalog, choice) {

@@ -28,7 +28,6 @@
   },
   "dependencies": {
     "@lickle/lock": "0.0.1",
-    "@tanaab/actions": "github:tanaabased/actions#main",
-    "yaml": "^2.9.1"
+    "@tanaab/actions": "github:tanaabased/actions#main"
   }
 }
