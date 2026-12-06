@@ -38,6 +38,13 @@ cannot be read in full, return a partial preview and do not plan an apply.
 Use the same immutable snapshot for inventory and preview. The helper does
 not authenticate PR evidence or supply human risk judgment on its own.
 
+`@tanaab/actions/test-discovery` provides the test catalog and resolves selected
+labels to files. The catalog only reports direct discovery steps. The helper
+also parses the workflow YAML to detect discovery jobs with strategy matrices
+and reusable jobs in `pull_request.labeled` workflows, which could otherwise
+leave an incomplete catalog looking complete. This local check imports `yaml`
+directly, so Temenos declares it rather than relying on a transitive dependency.
+
 ## Plan and write
 
 Use an operator-approved policy for the specific repository: list the reserved

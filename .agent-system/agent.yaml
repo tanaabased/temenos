@@ -91,6 +91,7 @@ github:
       - '@5acredflame'
       - '@pirog'
       - '@emoriwan'
+      - '@tanaabot'
   review-request:
     review:
       skill: temenos-review
@@ -98,7 +99,6 @@ github:
       - '@pirog'
       - '@emoriwan'
       - '@smutlord'
-      - '@tanaabot'
 
 google:
   account:

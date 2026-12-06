@@ -36,7 +36,8 @@ context; do not copy it into individual skills or fill in undecided choices.
 2. Choose the [meta](templates/meta.md) template for skill-authoring work or
    the [generic](templates/generic.md) template for editorial or other local work.
 3. Explain when to use the skill, write the smallest useful workflow, and keep
-   supporting examples or resources with it. Pick the icon by the skill's job.
+   supporting examples or resources with it. Copy the standard flame SVG for the
+   skill's primary job and use it for both Codex icon sizes.
 4. Run `bun run validate:skills`. Fix failed checks and review the draft for
    stale identifiers, borrowed persona, overlap, and authority claims. Leave
    unresolved identity and authorship decisions open.
