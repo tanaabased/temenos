@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildTestCatalog, discoverTests } from '@tanaab/actions/test-discovery';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const path = 'skills/test-discovery-workflow/references';
+const path = 'skills/pr-labeling-migration-plan/references';
 
 test('inactive drafts select each Leia journey under a distinct prefix', async () => {
   const catalog = await buildTestCatalog({ root, path });

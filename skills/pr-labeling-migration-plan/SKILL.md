@@ -1,6 +1,6 @@
 ---
-name: temenos-test-discovery-workflow
-description: Draft pilot skill for auditing test coverage and drafting selective GitHub Actions workflows. Use explicitly to propose a migration without changing live CI.
+name: temenos-pr-labeling-migration-plan
+description: Audit repository tests and CI, then recommend how to reorganize tests, code, and workflows for PR Labeler and Test Discovery without changing live CI.
 license: MIT
 metadata:
   type: generic
@@ -11,12 +11,12 @@ metadata:
     - testing
   openclaw:
     emoji: '🔍'
-    homepage: https://github.com/tanaabased/temenos/tree/main/skills/test-discovery-workflow
+    homepage: https://github.com/tanaabased/temenos/tree/main/skills/pr-labeling-migration-plan
 ---
 
-# Test discovery workflow (draft)
+# PR Labeling Migration Plan
 
-Use this pilot skill to turn a test inventory into a selective CI proposal. It
+Use this skill to turn a test inventory into a PR labeling migration plan. It
 joins Canon's [Testing Review](https://github.com/tanaabased/canon/tree/main/skills/testing-review)
 and [GitHub Workflow Author](https://github.com/tanaabased/canon/tree/main/skills/github-workflow-author).
 Read their applicable guidance: they own test value and workflow design,

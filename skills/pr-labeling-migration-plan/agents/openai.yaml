@@ -1,0 +1,9 @@
+interface:
+  display_name: 'PR Labeling Migration Plan'
+  short_description: 'Audit tests and plan a PR labeling migration'
+  icon_small: './assets/skill-icon-code.svg'
+  icon_large: './assets/skill-icon-code.svg'
+  brand_color: '#00c88a'
+  default_prompt: 'Use $temenos-pr-labeling-migration-plan to audit this repository and recommend a migration to label-selected PR tests.'
+policy:
+  allow_implicit_invocation: false
