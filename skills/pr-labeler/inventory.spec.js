@@ -37,14 +37,19 @@ async function fixture(t, extra = {}) {
   return root;
 }
 
-describe('skills/test-discovery-labeler/inventory', () => {
+const assessment = { breadth: 'isolated', risk: 'low', rationale: 'isolated auth change' };
+const scores = [
+  { label: 'CI:API', score: 1, reason: 'auth spec covers changed behavior' },
+  { label: 'ci:ui', score: 0.5, reason: 'UI indirectly exercises authentication' },
+];
+
+describe('skills/pr-labeler/inventory', () => {
   test('should show all workflows affected by a narrow group choice', async (t) => {
     const root = await fixture(t);
     const catalog = await inspectInventory(root);
     const result = await previewTests(root, catalog, {
-      scope: 'narrow',
-      rationale: 'isolated auth change',
-      groups: [{ label: 'CI:API', reason: 'auth spec owns the changed behavior' }],
+      assessment,
+      scores,
       evidenceComplete: true,
     });
     assert.deepEqual(result.labels, ['ci:api']);
@@ -62,20 +67,49 @@ describe('skills/test-discovery-labeler/inventory', () => {
     assert.equal('verdict' in result, false);
   });
 
-  test('should include all groups for shared changes and permit verified docs-only empties', async (t) => {
+  test('should include a boundary score for shared changes and permit verified docs-only empties', async (t) => {
     const root = await fixture(t);
     const catalog = await inspectInventory(root);
     const broad = await previewTests(root, catalog, {
-      scope: 'broad',
-      rationale: 'shared install path changed',
+      assessment: { breadth: 'shared', risk: 'low', rationale: 'shared install path changed' },
+      scores,
       evidenceComplete: true,
     });
     assert.deepEqual(broad.labels, ['ci:api', 'ci:ui']);
-    const choice = { scope: 'none', rationale: 'changelog text only', evidenceComplete: true };
+    assert.equal(broad.threshold, 0.5);
+    const choice = { assessment, scores: [], evidenceComplete: true };
     const empty = await previewTests(root, catalog, { ...choice, docsOnlyVerified: true });
     assert.deepEqual(empty.labels, []);
     assert.equal(empty.ready, true);
     assert.equal((await previewTests(root, catalog, choice)).ready, false);
+  });
+
+  test('should block incomplete scoring and reject invalid, unknown, or duplicate scores', async (t) => {
+    const root = await fixture(t);
+    const catalog = await inspectInventory(root);
+    const choice = { assessment, scores, evidenceComplete: true };
+    assert.equal(
+      (await previewTests(root, catalog, { ...choice, scores: scores.slice(0, 1) })).ready,
+      false,
+    );
+    for (const entry of [
+      { ...scores[0], score: 1.1 },
+      { ...scores[0], label: 'ci:unknown' },
+      { ...scores[0], label: 'ci:api' },
+    ]) {
+      await assert.rejects(
+        previewTests(root, catalog, { ...choice, scores: [...scores, entry] }),
+        /anchored score/,
+      );
+    }
+    const below = scores.map((entry) => ({ ...entry, score: 0.75 }));
+    assert.equal((await previewTests(root, catalog, { ...choice, scores: below })).ready, false);
+    const moderate = { ...assessment, risk: 'moderate' };
+    assert.equal(
+      (await previewTests(root, catalog, { ...choice, assessment: moderate, scores: below }))
+        .threshold,
+      0.7,
+    );
   });
 
   test('should reject apply readiness for unsupported and incomplete evidence', async (t) => {
@@ -88,8 +122,8 @@ describe('skills/test-discovery-labeler/inventory', () => {
     });
     const catalog = await inspectInventory(root);
     const result = await previewTests(root, catalog, {
-      scope: 'broad',
-      rationale: 'shared install path changed',
+      assessment: { breadth: 'shared', risk: 'low', rationale: 'shared install path changed' },
+      scores,
       evidenceComplete: false,
     });
     assert.equal(result.ready, false);

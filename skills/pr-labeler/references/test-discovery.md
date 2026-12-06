@@ -22,17 +22,30 @@ packages in the trusted Temenos checkout; use no GitHub credentials in the
 inventory process.
 
 From that trusted checkout run
-`node skills/test-discovery-labeler/scripts/labeler.js <command> <json-file>`.
+`node skills/pr-labeler/scripts/labeler.js <command> <json-file>`.
 Use temporary input files outside the PR tree.
 
-| Command     | JSON fields                                                                                                                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inventory` | `root`: absolute verified snapshot path                                                                                                                                                                         |
-| `preview`   | `root`, `target` (same fields as `plan`), `choice`: `scope` (`narrow`, `broad`, or `none`), `rationale`, `evidenceComplete`, and optionally `groups` (narrow: `{label, reason}[]`) or `docsOnlyVerified` (none) |
-| `plan`      | `target` (`{repository, number, head}`), `policy` (`{prefixes, groups}`), live `labels` (names), and the `preview` result                                                                                       |
-| `next`      | `approvedPlan`, `applied` (number of its writes confirmed), fresh `target`, and fresh `labels`                                                                                                                  |
+| Command     | JSON fields                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `inventory` | `root`: absolute verified snapshot path                                                                                   |
+| `preview`   | `root`, `target`, and `choice` as described below                                                                         |
+| `plan`      | `target` (`{repository, number, head}`), `policy` (`{prefixes, groups}`), live `labels` (names), and the `preview` result |
+| `next`      | `approvedPlan`, `applied` (number of its writes confirmed), fresh `target`, and fresh `labels`                            |
 
-For `preview`, use `evidenceComplete: true` only when the PR snapshot, diff, and
+For `preview`, pass `choice.assessment` with `breadth` (isolated, cross-area, or
+shared), `risk` (low, moderate, or high), and a nonempty `rationale`. Set it before
+scoring labels. Shared breadth or high risk sets the threshold to 0.5; otherwise
+cross-area breadth or moderate risk sets it to 0.7; isolated low risk sets it to
+0.9. The numbers are rubric values, not probabilities.
+
+Pass `choice.scores` as one `{label, score, reason}` per catalog label. Use 1 for
+direct coverage of changed behavior, 0.75 for a clear dependency or integration
+path, 0.5 for credible indirect coverage, and 0 for no demonstrated connection.
+A score at or above the threshold is included. A missing score or no qualifying
+labels blocks a write. For verified docs-only changes, pass
+`docsOnlyVerified: true` and an empty scores array. Required CI is not scored.
+
+Use `choice.evidenceComplete: true` only when the PR snapshot, diff, and
 workflow applicability have been reviewed. If the recommendation or inventory
 cannot be read in full, return a partial preview and do not plan an apply.
 Use the same immutable snapshot for inventory and preview. The helper does

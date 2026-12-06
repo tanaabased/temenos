@@ -13,7 +13,7 @@ const makePlan = (labels, selected) =>
     preview: { target, ready: true, labels: selected, workflows: [] },
   });
 
-describe('skills/test-discovery-labeler/label-changes', () => {
+describe('skills/pr-labeler/label-changes', () => {
   test('should clear stale readiness and add each new marker after group reconciliation', () => {
     const live = ['CI:OLD', 'ci:discovery-done', 'keep me'];
     const plan = makePlan(live, ['ci:new', 'qa:api']);

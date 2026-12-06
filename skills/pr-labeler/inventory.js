@@ -53,29 +53,50 @@ export async function inspectInventory(root) {
 }
 
 export async function previewTests(root, catalog, choice) {
-  const { scope, rationale, groups = [], evidenceComplete, docsOnlyVerified } = choice;
-  if (!['narrow', 'broad', 'none'].includes(scope)) throw new Error('Unknown risk scope');
-  if (typeof rationale !== 'string' || !rationale.trim()) throw new Error('Missing rationale');
-  if (!Array.isArray(groups)) throw new Error('Expected group choices');
-  const known = new Map(catalog.labels.map((label) => [fold(label), label]));
-  const reasons = new Map();
-  if (scope !== 'narrow' && groups.length) throw new Error('Only narrow accepts explicit groups');
-  for (const { label, reason } of groups) {
-    if (!known.has(fold(label)) || typeof reason !== 'string' || !reason.trim()) {
-      throw new Error('Every narrow group needs a known label and a reason');
-    }
-    reasons.set(fold(label), reason);
+  const { assessment, scores, evidenceComplete, docsOnlyVerified } = choice;
+  const { breadth, risk, rationale } = assessment ?? {};
+  const hasReason = (value) => typeof value === 'string' && value.trim().length > 0;
+  if (
+    !['isolated', 'cross-area', 'shared'].includes(breadth) ||
+    !['low', 'moderate', 'high'].includes(risk) ||
+    !hasReason(rationale)
+  ) {
+    throw new Error('Expected a PR breadth and risk assessment with a rationale');
   }
-  const selected =
-    scope === 'broad'
-      ? catalog.labels
-      : scope === 'narrow'
-        ? catalog.labels.filter((label) => reasons.has(fold(label)))
-        : [];
+  const threshold =
+    breadth === 'shared' || risk === 'high'
+      ? 0.5
+      : breadth === 'cross-area' || risk === 'moderate'
+        ? 0.7
+        : 0.9;
+  const known = new Set(catalog.labels.map(fold));
+  const byLabel = new Map();
+  if (!Array.isArray(scores)) throw new Error('Expected label scores');
+  for (const { label, score, reason } of scores) {
+    if (
+      typeof label !== 'string' ||
+      !known.has(fold(label)) ||
+      byLabel.has(fold(label)) ||
+      ![0, 0.5, 0.75, 1].includes(score) ||
+      !hasReason(reason)
+    ) {
+      throw new Error('Expected one anchored score and reason per known label');
+    }
+    byLabel.set(fold(label), { score, reason });
+  }
   const issues = [...catalog.issues];
   if (evidenceComplete !== true) issues.push('Changed files or diff not fully assessed');
-  if (scope === 'none' && docsOnlyVerified !== true) issues.push('Empty selection not justified');
-  if (scope !== 'none' && selected.length === 0) issues.push('No selectable groups');
+  if (docsOnlyVerified === true && scores.length) {
+    throw new Error('Verified docs-only selections must not supply scores');
+  }
+  if (docsOnlyVerified !== true && byLabel.size !== known.size) {
+    issues.push('Not every catalog label was scored');
+  }
+  const selected = catalog.labels.filter(
+    (label) => (byLabel.get(fold(label))?.score ?? 0) >= threshold,
+  );
+  if (docsOnlyVerified !== true && selected.length === 0)
+    issues.push('No label meets the inclusion threshold');
   const workflows = [];
   for (const { workflow, steps, rerunsOnPush } of catalog.workflows) {
     const selection = [];
@@ -88,15 +109,19 @@ export async function previewTests(root, catalog, choice) {
         prefix,
         groups: groups.map((group) => ({
           ...group,
-          rationale: reasons.get(fold(group.label)) ?? rationale,
+          ...byLabel.get(fold(group.label)),
         })),
       });
     }
     workflows.push({ workflow, rerunsOnPush, selection });
   }
   return {
-    scope,
-    rationale,
+    assessment,
+    threshold,
+    scores: catalog.labels.flatMap((label) => {
+      const entry = byLabel.get(fold(label));
+      return entry ? [{ label, ...entry }] : [];
+    }),
     labels: selected,
     workflows,
     issues,
