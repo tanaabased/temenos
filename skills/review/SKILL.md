@@ -34,7 +34,7 @@ Use the evidence already available on the reviewed revision. For example, a mani
 During an admitted TEMENOS review, run the [test-discovery labeler](../pr-labeler/SKILL.md)
 in select mode after assessing the diff and before waiting for discovery CI.
 Do not wait for a second human decision on labels or infer write permissions
-from review admission alone. Honor an explicit dry run. If there is no
+from review admission alone. Honor an explicit preview. If there is no
 applicable discovery workflow, continue the normal review. If selection is
 blocked, report the missing evidence and do not claim discovery CI ran.
 Selection is not a review verdict or a CI rerun. Keep the existing formal-review

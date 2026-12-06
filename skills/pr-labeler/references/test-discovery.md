@@ -67,7 +67,7 @@ provision them separately. Do not create/delete repository label definitions.
 
 Inspect the applicable workflows and permissions from a trusted base before
 allowing labeled events. Do not proceed if changes to workflow code, the base,
-or credential isolation invalidate that decision. For an explicit dry run,
+or credential isolation invalidate that decision. For an explicit preview,
 report the selection without writing. Otherwise, run `plan` with the unchanged
 selection evidence (the helper's `preview` output) and current labels. Keep
 that exact plan in trusted context, not in PR files. A verified review or an

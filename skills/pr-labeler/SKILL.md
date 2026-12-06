@@ -1,6 +1,6 @@
 ---
 name: temenos-pr-labeler
-description: Select and apply test-discovery labels during an admitted TEMENOS review or when explicitly asked to select tests for a PR. Use dry run for read-only inspection.
+description: Select and apply test-discovery labels during an admitted TEMENOS review or when explicitly asked to select tests for a PR. Use preview for read-only inspection.
 license: MIT
 metadata:
   type: workflow
@@ -19,7 +19,7 @@ metadata:
 Use **select** by default for a verified TEMENOS review in a repository that
 authorizes its discovery labels, or on an explicit request to select tests for
 an exact PR. Select chooses and applies labels in one pass; it does not pause
-for approval of the individual choices. A request to preview or dry-run is
+for approval of the individual choices. A request to preview is
 read-only. The labeler does not issue a review verdict.
 
 ## Select tests
@@ -43,7 +43,7 @@ read-only. The labeler does not issue a review verdict.
    and selects labels. Use an empty result only for verified docs-only changes
    that do not affect runnable coverage, builds, or executable examples.
    Record the SHA, scores, workflow fanout, and missing evidence.
-4. For a dry run, report the selection and stop before any write. Otherwise,
+4. For a preview, report the selection and stop before any write. Otherwise,
    proceed directly to the runbook's label plan and managed writes under the
    repository's trusted discovery policy. Do not write if policy or trigger
    permissions are unknown, the evidence is incomplete, or the head has
