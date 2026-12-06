@@ -1,9 +1,9 @@
 interface:
   display_name: 'PR Test Discovery Labeler'
-  short_description: 'Preview and apply PR test-discovery labels'
+  short_description: 'Select PR test-discovery labels; dry-run on request'
   icon_small: './assets/skill-icon-code.svg'
   icon_large: './assets/skill-icon-code.svg'
   brand_color: '#00c88a'
-  default_prompt: 'Use $temenos-test-discovery-labeler to preview the test groups for this pull request.'
+  default_prompt: 'Use $temenos-test-discovery-labeler to select the test groups for this pull request.'
 policy:
   allow_implicit_invocation: false

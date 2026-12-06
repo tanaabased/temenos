@@ -29,6 +29,17 @@ Read the linked issue, the PR, and the latest agreed scope. Identify the outcome
 
 Use the evidence already available on the reviewed revision. For example, a manifest comparison can verify a documented machine ID. If the PR promises to fix a sidebar label, the same comparison leaves the displayed label unverified. Ask for the smallest observation that resolves that gap. A missing observation can warrant a question or a `COMMENT`. Requesting a code or documentation change requires a finding about the change itself.
 
+### Select discovery tests
+
+During an admitted TEMENOS review, run the [test-discovery labeler](../test-discovery-labeler/SKILL.md)
+in select mode after assessing the diff and before waiting for discovery CI.
+Do not wait for a second human decision on labels or infer write permissions
+from review admission alone. Honor an explicit dry run. If there is no
+applicable discovery workflow, continue the normal review. If selection is
+blocked, report the missing evidence and do not claim discovery CI ran.
+Selection is not a review verdict or a CI rerun. Keep the existing formal-review
+requirements, including verified CI evidence, unchanged.
+
 ### Examine the change against Canon
 
 - Map the changed behavior to the Canon skills that own it across code, tests, documentation, and DevOps. Use their review criteria and required references. Testing Review, README Author, and GitHub Workflow Author apply when their respective surfaces change. Choose code criteria by the contract. Record a material evidence gap if the relevant rule or owner is unavailable.

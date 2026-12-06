@@ -1,4 +1,4 @@
-# Manual pilot runbook
+# Test selection runbook
 
 Use Node.js 24.8+ and install the trusted Temenos dependencies with
 `bun install --frozen-lockfile --ignore-scripts`. The Bun lockfile records the
@@ -45,7 +45,7 @@ and reusable jobs in `pull_request.labeled` workflows, which could otherwise
 leave an incomplete catalog looking complete. This local check imports `yaml`
 directly, so Temenos declares it rather than relying on a transitive dependency.
 
-## Plan and write
+## Select and write
 
 Use an operator-approved policy for the specific repository: list the reserved
 prefixes and exact owned group labels, including retired labels to remove.
@@ -55,9 +55,12 @@ provision them separately. Do not create/delete repository label definitions.
 
 Inspect the applicable workflows and permissions from a trusted base before
 allowing labeled events. Do not proceed if changes to workflow code, the base,
-or credential isolation invalidate that decision. Run `plan` with the
-unchanged preview and current labels. Show its delta and obtain explicit
-authorization; keep that exact plan in trusted context, not in PR files.
+or credential isolation invalidate that decision. For an explicit dry run,
+report the selection without writing. Otherwise, run `plan` with the unchanged
+selection evidence (the helper's `preview` output) and current labels. Keep
+that exact plan in trusted context, not in PR files. A verified review or an
+explicit select request may proceed without per-selection confirmation only
+within the repository's approved policy. A missing policy blocks writes.
 
 Use the GitHub integration as the writer. Before **each** write, read the
 open PR's current head and complete labels and run `next` (start at zero).
