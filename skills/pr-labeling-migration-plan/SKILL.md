@@ -49,6 +49,13 @@ to compare patterns, not to infer anything about the target.
 
 ## Scope the slow examples
 
+- Classify every runnable suite or scenario as always-on, label-selected, or
+  trusted-only. For expensive checks, justify an every-PR trigger with a
+  specific risk the fast baseline cannot cover; an existing trigger is not a
+  justification. Keep required coverage until an approved replacement is
+  proven. Tie selective checks to changes that can break the behavior they
+  assert. If meaningful coverage needs privileged setup, use a trusted trigger
+  or environment approval; a label may select work but must never grant access.
 - For each slow test or scenario, list the behaviors it proves, the state each
   assertion needs, and the setup it pays for. Split when the behaviors can fail
   independently, can run with isolated fixtures and cleanup, and would be
@@ -94,6 +101,16 @@ to compare patterns, not to infer anything about the target.
   unintended matches, and which jobs consume the results. Check the design for
   group labels alone, the separate done marker, and later pushes; local matches
   do not prove GitHub delivery.
+- Check the proposed layout with [PR Labeler](../pr-labeler/SKILL.md) in
+  read-only preview. For draft workflows, use an isolated snapshot with the
+  proposed catalog and the same scoring rubric; identify the result as a local
+  simulation, not a GitHub preview or run. For verified prose/changelog,
+  narrow capability, shared code, and full-run cases, report both selected
+  labels and jobs that run without labels. Ground each selection in a changed
+  input and an assertion it could break. A prose-only change should not select
+  or unconditionally trigger an expensive install it cannot affect. Inspect
+  executable content and generated inputs before treating a change as docs-only.
+  Report incomplete evidence separately from an empty selection.
 - Give migration, validation, and rollback steps, including who can verify
   required checks and what remains unknown. Keep existing checks until the
   replacement is proven; never substitute a skippable job for a required gate.
