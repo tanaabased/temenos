@@ -1,0 +1,62 @@
+# Inactive draft. See temenos-pilot.md before copying into .github/workflows.
+name: Selected OpenClaw Setup
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      files: ${{ steps.tests.outputs.files }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: tests
+        uses: tanaabased/actions/test-discovery@75f7aac03e82dba25d3e0aecb935bc1cbda04652
+        with:
+          patterns: examples/setup/README.md
+          prefix: 'ci-setup:'
+
+  selected-setup:
+    needs: discover
+    # A same-repository PR is necessary but not sufficient; the environment
+    # reviewer must approve the exact checked-out merge revision.
+    if: >-
+      needs.discover.outputs.files == '["examples/setup/README.md"]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.TEMENOS_SETUP_PILOT_ENABLED == 'true'
+    environment: temenos-setup-pilot
+    runs-on: macos-26
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Add Leia to PATH
+        run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
+      - uses: tanaabased/actions/setup-openclaw@v1
+        with:
+          profile: ci-temenos-${{ github.run_id }}-${{ github.run_attempt }}-setup
+          agent-system: github:tanaabased/openclaw-agent-system#main
+      - uses: tanaabased/actions/setup-bun@v1
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
+      - name: Run Leia setup
+        env:
+          TMPDIR: ${{ runner.temp }}/temenos-example
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.TEMENOS_SETUP_PILOT_TOKEN }}
+        run: |
+          mkdir -p "$TMPDIR"
+          leia "examples/setup/README.md" --shell bash --retry 0
+      - name: Report OpenClaw diagnostics
+        if: failure()
+        run: openclaw-diagnostics

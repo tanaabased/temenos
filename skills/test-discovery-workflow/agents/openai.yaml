@@ -1,0 +1,9 @@
+interface:
+  display_name: 'Test Discovery Workflow (Draft)'
+  short_description: 'Audit tests and draft selective CI workflows'
+  icon_small: './assets/skill-icon-code.svg'
+  icon_large: './assets/skill-icon-code.svg'
+  brand_color: '#00c88a'
+  default_prompt: 'Use $temenos-test-discovery-workflow to draft a test-discovery migration without activating it.'
+policy:
+  allow_implicit_invocation: false
