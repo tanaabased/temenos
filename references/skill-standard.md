@@ -25,9 +25,12 @@ shared skill just to change precedence.
 
 ## Flame artwork
 
-Choose the small icon by primary job. Voice and Skill Author both use Agent.
-Bundle the SVG with the skill so its metadata still resolves if moved on its own.
-For these two skills, use the same scalable flame for both icon sizes.
+Use one of the standard flame SVGs for every Temenos-local skill's Codex
+artwork. Choose its color by the skill's primary job: Voice and Skill Author
+use Agent; Review and PR Labeler use Code. Copy the matching SVG
+unchanged from Skill Author's assets and bundle it with the skill so its metadata
+still resolves on its own. Point both `icon_small` and `icon_large` at that file.
+The OpenClaw emoji in `SKILL.md` is separate from the Codex artwork.
 
 | Job           | SVG                            | Color           |
 | ------------- | ------------------------------ | --------------- |

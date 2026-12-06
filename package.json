@@ -27,6 +27,7 @@
     "openclaw": "2026.11.12"
   },
   "dependencies": {
-    "@lickle/lock": "0.0.1"
+    "@lickle/lock": "0.0.1",
+    "@tanaab/actions": "github:tanaabased/actions#main"
   }
 }
