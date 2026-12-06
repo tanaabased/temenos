@@ -1,0 +1,62 @@
+name: PR Workspace Tests
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      count: ${{ steps.select.outputs.group-count }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - id: select
+        uses: tanaabased/actions/test-discovery@75f7aac03e82dba25d3e0aecb935bc1cbda04652
+        with:
+          patterns: examples/workspace/README.md
+          prefix: 'workspace:'
+          color: 'B7CBD9'
+  workspace:
+    needs: select
+    if: fromJSON(needs.select.outputs.count) > 0
+    runs-on: macos-26
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Add Leia to PATH
+        run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Set up OpenClaw
+        uses: tanaabased/actions/setup-openclaw@v1
+        with:
+          profile: ci-temenos-${{ github.run_id }}-${{ github.run_attempt }}-workspace
+          agent-system: github:tanaabased/openclaw-agent-system#main
+      - name: Set up Bun
+        uses: tanaabased/actions/setup-bun@v1
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Refresh Homebrew
+        run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
+      - name: Run Leia example
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          TMPDIR: ${{ runner.temp }}/temenos-example
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          echo "Testing $EXPECTED_HEAD: examples/workspace/README.md"
+          mkdir -p "$TMPDIR"
+          leia examples/workspace/README.md --shell bash --retry 0
+      - name: Report OpenClaw diagnostics
+        if: failure()
+        run: openclaw-diagnostics
