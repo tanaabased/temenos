@@ -38,18 +38,23 @@ to compare patterns, not to infer anything about the target.
   safe; otherwise mark costs unknown and specify what to measure. Keep the
   entire fast suite always on if it is cheap enough. Retain an unconditional
   risk-based smoke baseline and all existing required coverage.
-- Compare the current suite with a few representative changes, including a
-  narrow change and a change to shared code. Estimate the selected work and
-  duplicate setup compared with a full run. A small fraction of expensive work
-  on a narrow PR is a goal, not a label-count quota or a reason to miss coverage.
+- Compare current and proposed layouts for a docs-only PR, a narrow capability
+  change, a shared-code change, and a full run. Report coverage, wall-clock
+  time to feedback including queue and setup, and total runner-minutes
+  including repeated setup. Distinguish measurements from estimates and state
+  concurrency assumptions. Treat 10–15 minutes to feedback and 10–20% of the
+  expensive suite for a narrow PR as rough targets, not shard sizes, runner
+  counts, or caps on coverage. Add parallelism only when available concurrency
+  and avoided delay justify repeated setup.
 
 ## Scope the slow examples
 
-- Start with a user-visible capability and independently verifiable outcome,
-  not a runner, file count, or internal helper. Find assertions bolted onto a
-  long scenario merely to reuse its setup. Split where each new scenario can
-  stand alone, own its fixtures and cleanup, and be selected for a different
-  change. Keep a journey intact where the sequence itself is the contract.
+- For each slow test or scenario, list the behaviors it proves, the state each
+  assertion needs, and the setup it pays for. Split when the behaviors can fail
+  independently, can run with isolated fixtures and cleanup, and would be
+  selected for different changes. Keep a journey intact where the sequence
+  itself is the contract. If the harness cannot select part of a file, propose
+  concrete new files and runner commands. Apply this to any test harness.
 - Trace each capability from its entry point (for a CLI, start with a command
   or subcommand) to the code that implements it. If unrelated capabilities
   share a file, suggest the smallest test, fixture, or code move that makes
@@ -63,11 +68,15 @@ to compare patterns, not to infer anything about the target.
   the harness permits. Check for basename collisions under one prefix and for
   intentional or accidental fanout across workflows. Use a prefix to
   distinguish independently triggered workflow families where needed.
-- Group jobs or workflows by compatible runner, runtime, setup, and trust, not
-  one workflow per label by default. Share setup when selected scenarios can
-  run in isolation on the same runner; use a downstream matrix only for lanes
-  with the same unconditional setup when parallelism earns the extra starts.
-  Keep discovery visible to the catalog. Never let a label authorize secrets.
+- Make a workflow-step table: for each test group, show which install, build,
+  service startup, fixture, credential, and cleanup steps it actually needs.
+  Compare a shared workflow with targeted jobs against separate workflow files.
+  For example, start a database only in the job that needs it; separate files
+  when different triggers, permissions, or credential policies warrant it.
+  Share setup when scenarios can run in isolation on the same runner; use a
+  downstream matrix only for lanes with the same unconditional setup when
+  parallelism earns the extra starts. Keep discovery visible to the catalog.
+  Never let a label authorize secrets.
 
 ## Deliver and check the proposal
 
@@ -75,7 +84,9 @@ to compare patterns, not to infer anything about the target.
   assertions and their destinations where applicable, source paths, timing
   evidence, old/new job and trigger, expected labels, and required checks.
   Include concrete old/new paths for proposed moves and explain why the
-  chosen layout beats retaining or splitting the old one.
+  chosen layout beats retaining or splitting the old one. State which tests
+  split or stay intact, the proposed workflow file count, which steps no longer
+  run, which setup repeats, and which coverage is preserved.
 - Draft workflow YAML outside `.github/workflows` in the target tree. Use
   explicit discovery calls with literal patterns; pin the hosted action to a
   verified ref independently of the local package resolution. Check catalog
