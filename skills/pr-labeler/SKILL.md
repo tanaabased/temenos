@@ -50,5 +50,6 @@ review verdict.
    If any operation requires interactive approval, stop and report the step.
    Do not write if authorization or trigger safety is unknown, evidence is
    incomplete, or the head has changed.
-   Report final labels and matched workflow receipts separately. Never change
-   workflow code, rerun jobs directly, or conflate selection with review.
+   Use the [report cards](references/test-discovery.md#report-cards) for preview
+   and live results. Never change workflow code, rerun jobs directly, or
+   conflate selection with review.

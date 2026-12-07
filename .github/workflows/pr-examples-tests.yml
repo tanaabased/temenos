@@ -2,31 +2,42 @@ name: Example Tests
 
 on:
   pull_request:
+    types: [labeled, synchronize]
 
 permissions:
   contents: read
 
 jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      files: ${{ steps.select.outputs.files }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: select
+        uses: tanaabased/actions/test-discovery@main
+        with:
+          patterns: examples/*/README.md
+          color: 'E8EFF5'
   examples:
-    name: ${{ matrix.example }}
-    runs-on: macos-26
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+    name: ${{ matrix.scenario }}
+    needs: select
+    if: needs.select.outputs.files != '[]'
     strategy:
       fail-fast: false
       matrix:
-        example: [workspace, setup]
+        scenario: ${{ fromJSON(needs.select.outputs.files) }}
+    runs-on: macos-26
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
       - name: Check out code
         uses: actions/checkout@v7
-        with:
-          persist-credentials: false
       - name: Add Leia to PATH
         run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Set up OpenClaw
-        uses: tanaabased/actions/setup-openclaw@v1
+        uses: tanaabased/actions/setup-openclaw@main
         with:
-          profile: ci-temenos-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.example }}
           agent-system: github:tanaabased/openclaw-agent-system#main
       - name: Set up Bun
         uses: tanaabased/actions/setup-bun@v1
@@ -37,11 +48,12 @@ jobs:
       - name: Run Leia example
         env:
           TMPDIR: ${{ runner.temp }}/temenos-example
+          SCENARIO: ${{ matrix.scenario }}
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.TEMENOSKEY }}
-          EXAMPLE: ${{ matrix.example }}
         run: |
+          echo "Testing $(git rev-parse HEAD): $SCENARIO"
           mkdir -p "$TMPDIR"
-          leia "examples/$EXAMPLE/README.md" --shell bash --retry 0
+          leia "$SCENARIO" --shell bash --retry 0
       - name: Report OpenClaw diagnostics
         if: failure()
         run: openclaw-diagnostics
