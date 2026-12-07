@@ -47,7 +47,7 @@ describe('skills/pr-labeler/inventory', () => {
   test('should show all workflows affected by a narrow group choice', async (t) => {
     const root = await fixture(t);
     const catalog = await inspectInventory(root);
-    const result = await previewTests(root, catalog, {
+    const result = previewTests(catalog, {
       assessment,
       scores,
       evidenceComplete: true,
@@ -70,7 +70,7 @@ describe('skills/pr-labeler/inventory', () => {
   test('should include a boundary score for shared changes and permit verified docs-only empties', async (t) => {
     const root = await fixture(t);
     const catalog = await inspectInventory(root);
-    const broad = await previewTests(root, catalog, {
+    const broad = previewTests(catalog, {
       assessment: { breadth: 'shared', risk: 'low', rationale: 'shared install path changed' },
       scores,
       evidenceComplete: true,
@@ -78,38 +78,60 @@ describe('skills/pr-labeler/inventory', () => {
     assert.deepEqual(broad.labels, ['ci:api', 'ci:ui']);
     assert.equal(broad.threshold, 0.5);
     const choice = { assessment, scores: [], evidenceComplete: true };
-    const empty = await previewTests(root, catalog, { ...choice, docsOnlyVerified: true });
+    const empty = previewTests(catalog, { ...choice, docsOnlyVerified: true });
     assert.deepEqual(empty.labels, []);
     assert.equal(empty.ready, true);
-    assert.equal((await previewTests(root, catalog, choice)).ready, false);
+    assert.equal(previewTests(catalog, choice).ready, false);
   });
 
   test('should block incomplete scoring and reject invalid, unknown, or duplicate scores', async (t) => {
     const root = await fixture(t);
     const catalog = await inspectInventory(root);
     const choice = { assessment, scores, evidenceComplete: true };
-    assert.equal(
-      (await previewTests(root, catalog, { ...choice, scores: scores.slice(0, 1) })).ready,
-      false,
-    );
+    assert.equal(previewTests(catalog, { ...choice, scores: scores.slice(0, 1) }).ready, false);
     for (const entry of [
       { ...scores[0], score: 1.1 },
       { ...scores[0], label: 'ci:unknown' },
       { ...scores[0], label: 'ci:api' },
     ]) {
-      await assert.rejects(
-        previewTests(root, catalog, { ...choice, scores: [...scores, entry] }),
+      assert.throws(
+        () => previewTests(catalog, { ...choice, scores: [...scores, entry] }),
         /anchored score/,
       );
     }
     const below = scores.map((entry) => ({ ...entry, score: 0.75 }));
-    assert.equal((await previewTests(root, catalog, { ...choice, scores: below })).ready, false);
+    assert.equal(previewTests(catalog, { ...choice, scores: below }).ready, false);
     const moderate = { ...assessment, risk: 'moderate' };
     assert.equal(
-      (await previewTests(root, catalog, { ...choice, assessment: moderate, scores: below }))
-        .threshold,
+      previewTests(catalog, { ...choice, assessment: moderate, scores: below }).threshold,
       0.7,
     );
+  });
+
+  test('should preview an override with a below-threshold group and an uncataloged label', async (t) => {
+    const root = await fixture(t, {
+      '.github/workflows/primary.yml': workflow('test/**/*.spec.js').replace(
+        'patterns:',
+        "color: '00c88a'\n          patterns:",
+      ),
+    });
+    const catalog = await inspectInventory(root);
+    const result = previewTests(
+      catalog,
+      {
+        assessment,
+        scores,
+        labels: ['CI:UI', 'manual-review'],
+        evidenceComplete: true,
+      },
+      ['ci:ui'],
+    );
+    assert.deepEqual(result.recommended, ['ci:api']);
+    assert.deepEqual(result.labels, ['CI:UI', 'manual-review']);
+    assert.deepEqual(result.missing, ['manual-review', 'ci:discovery-done']);
+    assert.equal(result.ready, true);
+    assert.equal(result.workflows[0].selection[0].groups[0].color, '00c88a');
+    assert.deepEqual(result.workflows[1].selection[0].groups, []);
   });
 
   test('should reject apply readiness for unsupported and incomplete evidence', async (t) => {
@@ -121,7 +143,7 @@ describe('skills/pr-labeler/inventory', () => {
       ),
     });
     const catalog = await inspectInventory(root);
-    const result = await previewTests(root, catalog, {
+    const result = previewTests(catalog, {
       assessment: { breadth: 'shared', risk: 'low', rationale: 'shared install path changed' },
       scores,
       evidenceComplete: false,
