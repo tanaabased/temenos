@@ -124,27 +124,38 @@ Return these two quoted Markdown cards in order, separately from any review
 verdict. In the assessment card put strictness first. Use the recommendation
 threshold from the assessment, not a threshold inferred from the final choices.
 
+Write **Why** for a reader who has not opened the diff. Explain what limits
+or broadens the scope, then explain what could break or why the risk is low.
+Do not just summarize the patch or infer low risk from the number of files.
+For example: “Only one Workspace test file changed. The change makes a
+failure easier to understand without changing what passes or fails.”
+
 > ## 🎚️ SELECTION ASSESSMENT
 >
 > - **Strictness:** `0.50` minimum relevance score
 > - **PR:** PR link and exact head SHA
 > - **Scope:** Shared · **Risk:** Moderate
-> - **Why:** The shared workflow changed and could affect either example.
+> - **Why:** Both examples use the changed workflow. A mistake could stop either example from running, but it would not change the product.
 > - **Override:** Workspace only, to verify independent selection.
 
 > ## 🧪 TEST SELECTION
 >
-> | Test            | Label          |  Score | Selected   | Reason                                                    |
-> | --------------- | -------------- | -----: | ---------- | --------------------------------------------------------- |
-> | **Workspace**   | `ci:workspace` | `1.00` | ✅ **Yes** | Direct coverage; included in the override.                |
-> | **Setup Agent** | `ci:setup`     | `1.00` | ⬜ **No**  | Direct coverage; excluded by the override, not its score. |
+> | Test            | Label          |  Score | Selected   | Reason                                                                    |
+> | --------------- | -------------- | -----: | ---------- | ------------------------------------------------------------------------- |
+> | **Workspace**   | `ci:workspace` | `1.00` | ✅ **Yes** | Uses the changed workflow and is the example requested in the override.   |
+> | **Setup Agent** | `ci:setup`     | `1.00` | ⬜ **No**  | Also uses the changed workflow, but the override requests Workspace only. |
 >
 > **Labels applied:** `ci:workspace`, then `ci:discovery-done`
 >
 > **GitHub Actions:** Link the verified run and report the observed job status.
 
 Use one row per discovered test group, with the test name in bold and the
-label and numeric score in backticks. Explain why each was or was not selected.
+label and numeric score in backticks. In **Reason**, explain in plain language
+how the change relates to what the test covers. If the test itself changed,
+say so. If there is no demonstrated connection, say that no changed files
+are covered by the test and no affected dependency was found, when the
+evidence supports both. If a threshold or override drives the decision,
+say so without misrepresenting coverage.
 Omit the override field when none applies. If scoring was skipped or blocked,
 say why and use a dash for unavailable scores rather than inventing them.
 Always-on checks and readiness markers are not scored test groups.
