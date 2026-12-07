@@ -21,12 +21,9 @@ From that trusted checkout run
 `node skills/pr-labeler/scripts/labeler.js <command> <json-file>`.
 Use temporary input files outside the PR tree.
 
-| Command     | JSON fields                                                                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inventory` | `root`: absolute verified snapshot path                                                                                                                    |
-| `preview`   | `root`, `target`, `choice` (below), and `repositoryLabels` (repository label names)                                                                        |
-| `plan`      | `target` (`{repository, number, head}`), live PR `labels`, live `repositoryLabels`, the `preview` result, and optional `retire` (exact old PR label names) |
-| `next`      | `approvedPlan`, `applied` (plan cursor, initially zero), fresh `target`, fresh PR `labels`, and fresh `repositoryLabels`                                   |
+- `inventory`: supply `root`, the absolute path to the verified snapshot.
+- `preview`: supply `root`, `target` (`{repository, number, head}`), `choice`
+  (below), and `repositoryLabels` (names only).
 
 For `preview`, pass `choice.assessment` with `breadth` (isolated, cross-area, or
 shared), `risk` (low, moderate, or high), and a nonempty `rationale`. Set it before
@@ -52,51 +49,52 @@ does not authenticate PR evidence or supply risk judgment.
 
 ## Select and write
 
-Read all repository labels separately from the labels attached to the PR.
-Preview reports recommendations, chosen labels, missing definitions, and
-matched groups without writes. For authorized selection, no pre-created labels
-or separately approved catalog are required. Before writing, inspect the
-workflows that the label changes could trigger and verify their permissions
-and credential isolation against the trusted base and exact PR head. Do not
-write if trigger safety or authorization is unknown. Discovery supplies
-suggestions, not authority to run a workflow.
+Use `agent_system_github` directly. Use the verified base repository and PR
+number in every request. Read all pages of the repository label definitions
+and the labels attached to the PR separately. Before writing, verify that
+the preview is ready and targets this open PR and exact head. Inspect the
+workflows each label change could trigger, including on intermediate writes;
+verify permissions and credential isolation against the trusted base and
+exact head. Do not write if authorization or trigger safety is unknown.
 
-Pass the unchanged preview to `plan` with the live labels. To replace a previous
-test selection, include the exact old group labels in `retire`, including old
-markers when a prefix changes. Confirm from the trusted base, an earlier
-verified selection, or operator direction that each name belongs to that
-selection. A shared prefix or a name found only in the PR is not a reason to
-remove a label. Report any retained labels that also select test groups. Keep
-the plan in trusted context, not in PR files.
+Apply the selection in this order:
 
-Use the managed GitHub integration as the writer. Before **each** write, read
-the open PR's current head and both complete label lists, then run `next`.
-Execute only its returned operation:
+1. Create missing definitions for chosen labels and for each applicable
+   `<prefix>discovery-done` marker (one per prefix with a selected catalog
+   group). Do not accept a readiness marker as a group choice. Compare names
+   case-insensitively and reuse the live spelling. Use
+   `POST /repos/{owner}/{repo}/labels` with `name` and `color`. Use the first
+   valid catalog color for a group, otherwise `ededed`. Do not edit or delete
+   existing definitions.
+2. When changing a previously finalized selection, remove an affected
+   readiness marker before changing the groups it gates. Remove only
+   explicitly retired group labels and stale markers whose ownership is
+   verified from the trusted base, previous verified selection, or operator
+   direction. A shared prefix alone is not ownership evidence. Use
+   `DELETE /repos/{owner}/{repo}/issues/{number}/labels/{encoded_label}`
+   with the URL-encoded live name. Leave unrelated labels alone and report
+   retained labels that also select tests.
+3. Add missing chosen labels with
+   `POST /repos/{owner}/{repo}/issues/{number}/labels` and a one-element
+   `labels` array. Do not replace the PR's full label set.
+4. Confirm all intended additions and removals, then use the same additive
+   request for each missing applicable done marker, one at a time. Do not
+   add a marker for an empty selection or a label that matches no catalog
+   group. An unchanged finalized selection is a no-op.
 
-- For `create`, use `POST /repos/{owner}/{repo}/labels` with the returned name
-  and color. Use a catalog color when available (first supplied color in
-  catalog order if they disagree), otherwise `ededed`. Never edit or delete
-  an existing definition.
-- For `add`, add one name using `POST /repos/{owner}/{repo}/issues/{number}/labels`
-  with a one-element `labels` array. For `remove`, use
-  `DELETE /repos/{owner}/{repo}/issues/{number}/labels/{encoded_label}`.
-  Resolve live spelling case-insensitively; do not replace the full set.
-  The plan provisions definitions first, clears stale markers, reconciles
-  groups, and adds applicable done markers last, one at a time.
+Before each write, recheck the open PR's exact head, current labels, and
+repository definitions. Stop if discovery labels changed unexpectedly or a
+required definition disappeared. If a definition was created concurrently,
+reuse it as-is. After an uncertain response, read back the original effect;
+do not replay a write you cannot confirm, especially a marker. If any
+operation requires interactive approval, stop at that operation and report
+it and any confirmed writes. Do not switch to shell commands or another
+credential to finish.
 
-After a confirmed write, use the returned cursor plus one for the next call.
-If a create fails or its result is uncertain, reread the repository labels and
-head and rerun `next` at the same cursor. A now-existing name is reused even
-if another writer used different casing or color. If the failed create is still
-pending, stop and report it; do not retry blindly. For an uncertain PR label
-write, reread and confirm the original effect before advancing the cursor;
-do not replay a marker. Run `next` after the last write to verify completion.
-An unchanged finalized selection does not toggle its marker or rerun jobs.
-
-GitHub does not atomically bind writes to a PR SHA. Avoid concurrent PR label
-writers and pushes during apply. On a detected head or tracked label change,
-stop and report any confirmed partial mutations; do not restore markers
-automatically.
+GitHub cannot bind label writes atomically to a PR head. Avoid concurrent
+pushes and label writers during apply. On detected drift, report confirmed
+partial changes; do not restore markers automatically. Read back final
+labels before checking workflow runs.
 
 ## Verify the result
 

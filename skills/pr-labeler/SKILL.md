@@ -46,7 +46,9 @@ review verdict.
    and missing evidence.
 4. For a preview, report the selection and missing definitions and stop before
    any write. Otherwise, follow the runbook to create and apply missing labels
-   and add applicable done markers last. Do not write if authorization or
-   trigger safety is unknown, evidence is incomplete, or the head has changed.
+   directly with `agent_system_github` and add applicable done markers last.
+   If any operation requires interactive approval, stop and report the step.
+   Do not write if authorization or trigger safety is unknown, evidence is
+   incomplete, or the head has changed.
    Report final labels and matched workflow receipts separately. Never change
    workflow code, rerun jobs directly, or conflate selection with review.
