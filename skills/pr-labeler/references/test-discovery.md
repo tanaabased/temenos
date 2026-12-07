@@ -86,6 +86,7 @@ Apply the selection in this order:
    evidence is incomplete, or applicable base workflows disagree. Never
    recolor readiness markers or unrelated labels; never rename or delete
    definitions.
+
 2. When changing a previously finalized selection, remove an affected
    readiness marker before changing the groups it gates. Remove only
    explicitly retired group labels and stale markers whose ownership is
