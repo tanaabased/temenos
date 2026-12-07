@@ -1,4 +1,4 @@
-name: PR Workspace Tests
+name: Example Tests
 
 on:
   pull_request:
@@ -17,11 +17,18 @@ jobs:
       - id: select
         uses: tanaabased/actions/test-discovery@main
         with:
-          patterns: examples/workspace/README.md
+          patterns: |
+            examples/setup/README.md
+            examples/workspace/README.md
           color: 'B7CBD9'
-  workspace:
+  examples:
+    name: ${{ matrix.scenario }}
     needs: select
     if: needs.select.outputs.files != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ${{ fromJSON(needs.select.outputs.files) }}
     runs-on: macos-26
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -43,10 +50,12 @@ jobs:
       - name: Run Leia example
         env:
           TMPDIR: ${{ runner.temp }}/temenos-example
+          SCENARIO: ${{ matrix.scenario }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ matrix.scenario == 'examples/setup/README.md' && secrets.TEMENOSKEY || '' }}
         run: |
-          echo "Testing $(git rev-parse HEAD): examples/workspace/README.md"
+          echo "Testing $(git rev-parse HEAD): $SCENARIO"
           mkdir -p "$TMPDIR"
-          leia examples/workspace/README.md --shell bash --retry 0
+          leia "$SCENARIO" --shell bash --retry 0
       - name: Report OpenClaw diagnostics
         if: failure()
         run: openclaw-diagnostics

@@ -7,7 +7,7 @@
 <p align="center">A time-traveling inquisitor who keeps Tanaab’s code, agents, and humans in order.</p>
 
 <p align="center">
-  <a href="https://github.com/tanaabased/temenos/actions/workflows/pr-workspace-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanaabased/temenos/pr-workspace-tests.yml?event=pull_request&amp;label=Workspace" alt="Workspace registration tests" /></a>
+  <a href="https://github.com/tanaabased/temenos/actions/workflows/pr-examples-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/tanaabased/temenos/pr-examples-tests.yml?event=pull_request&amp;label=LEIA" alt="LEIA example tests" /></a>
 </p>
 
 <p align="center">
