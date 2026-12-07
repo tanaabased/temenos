@@ -17,9 +17,7 @@ jobs:
       - id: select
         uses: tanaabased/actions/test-discovery@main
         with:
-          patterns: |
-            examples/setup/README.md
-            examples/workspace/README.md
+          patterns: examples/*/README.md
           color: 'B7CBD9'
   examples:
     name: ${{ matrix.scenario }}
@@ -51,7 +49,7 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}/temenos-example
           SCENARIO: ${{ matrix.scenario }}
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ matrix.scenario == 'examples/setup/README.md' && secrets.TEMENOSKEY || '' }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.TEMENOSKEY }}
         run: |
           echo "Testing $(git rev-parse HEAD): $SCENARIO"
           mkdir -p "$TMPDIR"

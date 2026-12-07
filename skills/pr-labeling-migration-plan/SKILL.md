@@ -78,8 +78,11 @@ to compare patterns, not to infer anything about the target.
 - Make a workflow-step table: for each test group, show which install, build,
   service startup, fixture, credential, and cleanup steps it actually needs.
   Compare a shared workflow with targeted jobs against separate workflow files.
-  For example, start a database only in the job that needs it; separate files
-  when different triggers, permissions, or credential policies warrant it.
+  Group tests primarily by the steps needed to prepare and run them. Keep
+  small suites with the same steps together; different environment variables
+  or credentials alone do not justify conditional bindings or separate files.
+  Consider those boundaries when a large workflow needs a readable split or
+  when different triggers, permissions, or trust policies require isolation.
   Share setup when scenarios can run in isolation on the same runner; use a
   downstream matrix only for lanes with the same unconditional setup when
   parallelism earns the extra starts. Keep discovery visible to the catalog.
