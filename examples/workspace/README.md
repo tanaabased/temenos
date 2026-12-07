@@ -47,7 +47,7 @@ test -n "$identity_name" &&
 openclaw config validate --json | jq -e '.valid == true'
 
 # should preserve the reviewed identity file byte-for-byte
-cmp -s "${TMPDIR}/IDENTITY.before.md" "$GITHUB_WORKSPACE/IDENTITY.md"
+cmp "${TMPDIR}/IDENTITY.before.md" "$GITHUB_WORKSPACE/IDENTITY.md"
 
 # should leave the repository worktree clean
 test -z "$(git -C "$GITHUB_WORKSPACE" status --short --untracked-files=all)"
