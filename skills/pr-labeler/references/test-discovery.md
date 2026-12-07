@@ -74,8 +74,18 @@ Apply the selection in this order:
    group). Do not accept a readiness marker as a group choice. Compare names
    case-insensitively and reuse the live spelling. Use
    `POST /repos/{owner}/{repo}/labels` with `name` and `color`. Use the first
-   valid catalog color for a group, otherwise `ededed`. Do not edit or delete
-   existing definitions.
+   valid catalog color for a group, otherwise `ededed`.
+
+   For an existing selected test-group label, use the verified base revision
+   to establish that the workflow owns that exact group and explicitly sets
+   its color. If the valid six-digit color differs from GitHub's current
+   color (ignoring case), use
+   `PATCH /repos/{owner}/{repo}/labels/{encoded_label}` with only `color`.
+   Do not use PR-head values, defaults, or inferred ownership to recolor an
+   existing label. Leave it alone if the base has no explicit color, the
+   evidence is incomplete, or applicable base workflows disagree. Never
+   recolor readiness markers or unrelated labels; never rename or delete
+   definitions.
 2. When changing a previously finalized selection, remove an affected
    readiness marker before changing the groups it gates. Remove only
    explicitly retired group labels and stale markers whose ownership is
@@ -90,7 +100,8 @@ Apply the selection in this order:
 4. Confirm all intended additions and removals, then use the same additive
    request for each missing applicable done marker, one at a time. Do not
    add a marker for an empty selection or a label that matches no catalog
-   group. An unchanged finalized selection is a no-op.
+   group. If the finalized selection is unchanged, leave its PR labels and
+   readiness marker in place, even if a repository color was corrected.
 
 Before each write, recheck the open PR's exact head, current labels, and
 repository definitions. Stop if discovery labels changed unexpectedly or a
@@ -138,9 +149,10 @@ say why and use a dash for unavailable scores rather than inventing them.
 Always-on checks and readiness markers are not scored test groups.
 
 For preview, use **Labels to apply**, note removals and missing definitions
-when applicable, and omit the Actions result. For live selection, report
-only confirmed label changes and distinguish observed jobs from unverified
-or pending results. If no labels changed, say so.
+when applicable, and omit the Actions result. Report proposed color corrections
+in preview and confirmed color corrections in live results, separately from
+PR label changes. Distinguish observed jobs from unverified or pending results.
+If no PR labels changed, say so.
 
 ## Verify the result
 
