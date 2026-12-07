@@ -106,6 +106,42 @@ pushes and label writers during apply. On detected drift, report confirmed
 partial changes; do not restore markers automatically. Read back final
 labels before checking workflow runs.
 
+## Report cards
+
+Return these two quoted Markdown cards in order, separately from any review
+verdict. In the assessment card put strictness first. Use the recommendation
+threshold from the assessment, not a threshold inferred from the final choices.
+
+> ## 🎚️ SELECTION ASSESSMENT
+>
+> - **Strictness:** `0.50` minimum relevance score
+> - **PR:** PR link and exact head SHA
+> - **Scope:** Shared · **Risk:** Moderate
+> - **Why:** The shared workflow changed and could affect either example.
+> - **Override:** Workspace only, to verify independent selection.
+
+> ## 🧪 TEST SELECTION
+>
+> | Test            | Label          |  Score | Selected   | Reason                                                    |
+> | --------------- | -------------- | -----: | ---------- | --------------------------------------------------------- |
+> | **Workspace**   | `ci:workspace` | `1.00` | ✅ **Yes** | Direct coverage; included in the override.                |
+> | **Setup Agent** | `ci:setup`     | `1.00` | ⬜ **No**  | Direct coverage; excluded by the override, not its score. |
+>
+> **Labels applied:** `ci:workspace`, then `ci:discovery-done`
+>
+> **GitHub Actions:** Link the verified run and report the observed job status.
+
+Use one row per discovered test group, with the test name in bold and the
+label and numeric score in backticks. Explain why each was or was not selected.
+Omit the override field when none applies. If scoring was skipped or blocked,
+say why and use a dash for unavailable scores rather than inventing them.
+Always-on checks and readiness markers are not scored test groups.
+
+For preview, use **Labels to apply**, note removals and missing definitions
+when applicable, and omit the Actions result. For live selection, report
+only confirmed label changes and distinguish observed jobs from unverified
+or pending results. If no labels changed, say so.
+
 ## Verify the result
 
 Report the exact PR, its head SHA, and the final owned labels independently
