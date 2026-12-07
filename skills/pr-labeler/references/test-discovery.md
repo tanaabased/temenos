@@ -6,22 +6,32 @@ resolved `github:tanaabased/actions#main` commit. The skill does not install or 
 
 ## Read and choose
 
-Use a fresh, read-only data snapshot, not the writer's checkout. Resolve the
-head in GitHub, fetch the PR ref with your trusted Git tooling, and verify it
-resolves to the observed head. Materialize regular tracked files from that
-commit only; verify the inventory against the commit tree, including path
-completeness. Do not use filtered exports that omit tracked paths. Do not
-follow links, materialize submodules, run checkout hooks or filters, or run
-PR scripts. If unsupported entries could change discovery, mark the snapshot
-incomplete. Keep the skill code, Node process working directory, and installed
-packages in the trusted Temenos checkout; use no GitHub credentials in the
-inventory process.
+Reuse the review worktree if its Git HEAD matches the PR head reported by
+GitHub and its files are clean, including untracked files that could affect
+discovery. Use Agent System Git to verify the checkout. If none is suitable,
+use the managed Git and worktree tools to prepare one at that exact commit,
+only when they can run unattended. Do not make a second copy of the tree.
+
+Use the review tree only as input data. Run the helper and its installed
+dependencies from the trusted TEMENOS checkout without GitHub credentials.
+Do not execute PR code or scan a tree with links or submodules that could
+affect discovery.
+
+If the managed worktree or helper is unavailable unattended, use
+`agent_system_github` to read the workflow YAML and the complete tracked
+path list at the exact PR head. For straightforward workflows with direct
+discovery calls and unambiguous literal patterns, match the patterns to
+those paths and derive each group from its immediate parent directory.
+Verify which events and jobs consume the results, and use the same scoring
+guidance below. Do not guess at dynamic patterns, reusable workflows, or
+incomplete trees. If the selection cannot be resolved, leave labels alone,
+report why, and continue the review without prompting.
 
 From that trusted checkout run
 `node skills/pr-labeler/scripts/labeler.js <command> <json-file>`.
 Use temporary input files outside the PR tree.
 
-- `inventory`: supply `root`, the absolute path to the verified snapshot.
+- `inventory`: supply `root`, the absolute path to the verified review worktree.
 - `preview`: supply `root`, `target` (`{repository, number, head}`), `choice`
   (below), and `repositoryLabels` (names only).
 
@@ -40,9 +50,9 @@ task-relevant names outside the catalog. An uncataloged name can be applied as
 a PR label; do not claim that it selects a test group. For a verified docs-only
 change with no tests to select, pass `docsOnlyVerified: true` and omit scores.
 
-Set `choice.evidenceComplete: true` only once the snapshot, diff, and workflow
+Set `choice.evidenceComplete: true` only once the exact-head inputs, diff, and workflow
 applicability have been reviewed. Report incomplete evidence without applying
-the preview. Use the same immutable snapshot for inventory and preview.
+the preview. Use the same verified revision for inventory and preview.
 `@tanaab/actions/test-discovery` supplies the catalog; use its `complete` flag,
 workflow diagnostics, and unresolved inputs to identify gaps. The helper
 does not authenticate PR evidence or supply risk judgment.
@@ -52,7 +62,7 @@ does not authenticate PR evidence or supply risk judgment.
 Use `agent_system_github` directly. Use the verified base repository and PR
 number in every request. Read all pages of the repository label definitions
 and the labels attached to the PR separately. Before writing, verify that
-the preview is ready and targets this open PR and exact head. Inspect the
+the selection is complete and targets this open PR and exact head. Inspect the
 workflows each label change could trigger, including on intermediate writes;
 verify permissions and credential isolation against the trusted base and
 exact head. Do not write if authorization or trigger safety is unknown.
