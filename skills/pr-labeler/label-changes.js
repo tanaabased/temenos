@@ -1,70 +1,39 @@
-const normalize = (labels) => {
+const fold = (label) => label.toLowerCase();
+
+function labelNames(labels) {
   if (
     !Array.isArray(labels) ||
     labels.some((label) => typeof label !== 'string' || !label.trim())
   ) {
     throw new Error('Expected nonempty label names');
   }
-  return [...new Set(labels.map((label) => label.toLowerCase()))].sort();
-};
-
-const sameLabels = (a, b) => JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
-
-function labelPlan(policy, current, selected) {
-  const prefixes = normalize(policy.prefixes);
-  const ownedGroups = normalize(policy.groups);
-  const markers = prefixes.map((prefix) => `${prefix}discovery-done`);
-  const prefixOf = (group) => prefixes.find((prefix) => group.startsWith(prefix));
-  if (
-    prefixes.some((prefix, i) =>
-      prefixes.some((other, j) => j !== i && prefix.startsWith(other)),
-    ) ||
-    ownedGroups.some((group) => !prefixOf(group) || markers.includes(group))
-  ) {
-    throw new Error('Invalid or overlapping label ownership');
-  }
-  const wanted = normalize(selected);
-  if (wanted.some((label) => !ownedGroups.includes(label))) {
-    throw new Error('Selection includes a group outside trusted label ownership');
-  }
-  const unowned = normalize(current).filter(
-    (label) => prefixOf(label) && !ownedGroups.includes(label) && !markers.includes(label),
-  );
-  if (unowned.length)
-    throw new Error('Unowned labels in discovery namespaces; stop before writing');
-
-  const removeMarkers = [];
-  const removeGroups = [];
-  const addGroups = [];
-  const addMarkers = [];
-  for (const prefix of prefixes) {
-    const marker = `${prefix}discovery-done`;
-    const live = normalize(current).filter(
-      (label) => prefixOf(label) === prefix && ownedGroups.includes(label),
-    );
-    const desired = wanted.filter((label) => prefixOf(label) === prefix);
-    const hasMarker = normalize(current).includes(marker);
-    const changed = !sameLabels(live, desired);
-    if (hasMarker && (changed || !desired.length)) removeMarkers.push(marker);
-    if (desired.length && (changed || !hasMarker)) addMarkers.push(marker);
-    removeGroups.push(...live.filter((label) => !desired.includes(label)));
-    addGroups.push(...desired.filter((label) => !live.includes(label)));
-  }
-  const steps = [
-    ...removeMarkers.map((label) => ({ action: 'remove', label })),
-    ...removeGroups.map((label) => ({ action: 'remove', label })),
-    ...addGroups.map((label) => ({ action: 'add', label })),
-    ...addMarkers.map((label) => ({ action: 'add', label })),
-  ];
-  const relevant = normalize(current).filter(prefixOf);
-  return { steps, relevant };
+  return new Set(labels.map(fold));
 }
 
 function sameTarget(a, b) {
   return a?.repository === b.repository && a?.number === b.number && a?.head === b.head;
 }
 
-export function planLabelChanges({ target, policy, labels, preview }) {
+function discoveryLabels(workflows, selected) {
+  const markers = new Map();
+  const colors = new Map();
+  for (const { selection } of workflows) {
+    for (const { prefix, groups } of selection) {
+      const marker = `${fold(prefix)}discovery-done`;
+      if (!markers.has(marker)) markers.set(marker, { prefix: fold(prefix), selected: new Set() });
+      for (const { label, color } of groups) {
+        if (!selected.has(fold(label))) continue;
+        markers.get(marker).selected.add(fold(label));
+        if (color && /^[a-f\d]{6}$/i.test(color) && !colors.has(fold(label))) {
+          colors.set(fold(label), color);
+        }
+      }
+    }
+  }
+  return { markers, colors };
+}
+
+export function planLabelChanges({ target, labels, repositoryLabels, preview, retire = [] }) {
   if (preview.ready !== true) throw new Error('Cannot apply an incomplete preview');
   if (!sameTarget(preview.target, target)) throw new Error('Preview targets a different PR head');
   if (
@@ -75,35 +44,97 @@ export function planLabelChanges({ target, policy, labels, preview }) {
   ) {
     throw new Error('Expected a repository, PR number and exact head SHA');
   }
-  for (const { selection } of preview.workflows) {
-    for (const { prefix, groups } of selection) {
-      if (groups.length && !normalize(policy.prefixes).includes(prefix.toLowerCase())) {
-        throw new Error('Selected workflow uses a prefix outside trusted label ownership');
-      }
-    }
+  const current = labelNames(labels);
+  const existing = labelNames(repositoryLabels);
+  const selected = labelNames(preview.labels);
+  const retired = labelNames(retire);
+  const { markers, colors } = discoveryLabels(preview.workflows, selected);
+  if ([...selected].some((label) => label.endsWith('discovery-done'))) {
+    throw new Error('Select groups or ordinary labels, not discovery readiness markers');
   }
-  const { steps, relevant } = labelPlan(policy, labels, preview.labels);
-  return { target, policy, selected: preview.labels, initial: relevant, steps };
+
+  const retiredOnPr = [...retired].filter((label) => current.has(label) && !selected.has(label));
+  const removeGroups = retiredOnPr.filter((label) => !label.endsWith('discovery-done'));
+  const addGroups = [...selected].filter((label) => !current.has(label));
+  const removeMarkers = new Set(retiredOnPr.filter((label) => label.endsWith('discovery-done')));
+  const addMarkers = [];
+  const wantedMarkers = [...markers]
+    .filter(([, state]) => state.selected.size)
+    .map(([marker]) => marker);
+  for (const [marker, state] of markers) {
+    const wanted = state.selected.size > 0;
+    const changed =
+      removeGroups.some((label) => label.startsWith(state.prefix)) ||
+      addGroups.some((label) => state.selected.has(label));
+    if (current.has(marker) && (changed || (!wanted && (!selected.size || wantedMarkers.length)))) {
+      removeMarkers.add(marker);
+    }
+    if (wanted && (!current.has(marker) || removeMarkers.has(marker))) addMarkers.push(marker);
+  }
+
+  const required = [...selected, ...wantedMarkers];
+  const spellings = new Map(preview.labels.map((label) => [fold(label), label]));
+  const creates = required
+    .filter((label) => !existing.has(label))
+    .map((label) => ({
+      action: 'create',
+      label: spellings.get(label) ?? label,
+      color: colors.get(label) ?? 'ededed',
+    }));
+  const steps = [
+    ...creates,
+    ...[...removeMarkers].map((label) => ({ action: 'remove', label })),
+    ...removeGroups.map((label) => ({ action: 'remove', label })),
+    ...addGroups.map((label) => ({ action: 'add', label })),
+    ...addMarkers.map((label) => ({ action: 'add', label })),
+  ];
+  const catalog = labelNames(preview.catalogLabels ?? []);
+  const tracked = [...new Set([...selected, ...retired, ...catalog, ...markers.keys()])];
+  return {
+    target,
+    required,
+    tracked,
+    initial: tracked.filter((label) => current.has(label)),
+    steps,
+  };
 }
 
-export function nextLabelChange({ approvedPlan, applied, target, labels }) {
+export function nextLabelChange({ approvedPlan, applied, target, labels, repositoryLabels }) {
   if (!sameTarget(target, approvedPlan.target)) {
     throw new Error('PR head or target changed; request a fresh preview');
   }
   if (!Number.isSafeInteger(applied) || applied < 0 || applied > approvedPlan.steps.length) {
     throw new Error('Invalid write progress');
   }
+  const existing = labelNames(repositoryLabels);
+  const current = labelNames(labels);
   const expected = new Set(approvedPlan.initial);
   for (const { action, label } of approvedPlan.steps.slice(0, applied)) {
     if (action === 'remove') expected.delete(label);
-    else expected.add(label);
+    else if (action === 'add') expected.add(label);
+    else if (!existing.has(fold(label))) throw new Error('Required label definition disappeared');
   }
-  const { relevant } = labelPlan(approvedPlan.policy, labels, approvedPlan.selected);
-  if (!sameLabels([...expected], relevant)) {
+  if (approvedPlan.tracked.some((label) => expected.has(label) !== current.has(label))) {
     throw new Error('Discovery labels changed; stop and reconcile before reapplying');
   }
+
+  const pendingCreate = approvedPlan.steps.findIndex(
+    ({ action, label }, index) =>
+      index >= applied && action === 'create' && !existing.has(fold(label)),
+  );
+  if (pendingCreate !== -1) {
+    return { applied: pendingCreate, verified: false, next: approvedPlan.steps[pendingCreate] };
+  }
+  if (approvedPlan.required.some((label) => !existing.has(label))) {
+    throw new Error('Required label definition disappeared');
+  }
+  const cursor = Math.max(
+    applied,
+    approvedPlan.steps.findLastIndex(({ action }) => action === 'create') + 1,
+  );
   return {
-    verified: applied === approvedPlan.steps.length,
-    next: approvedPlan.steps[applied] ?? null,
+    applied: cursor,
+    verified: cursor === approvedPlan.steps.length,
+    next: approvedPlan.steps[cursor] ?? null,
   };
 }

@@ -16,11 +16,11 @@ metadata:
 
 # PR Labeler
 
-Use **select** by default for a verified TEMENOS review in a repository that
-authorizes its discovery labels, or on an explicit request to select tests for
-an exact PR. Select chooses and applies labels in one pass; it does not pause
-for approval of the individual choices. A request to preview is
-read-only. The labeler does not issue a review verdict.
+Use **select** for a verified TEMENOS review authorized to label the PR, or on
+an explicit request to select tests for an exact PR. Choose, create missing
+labels, and apply them in one pass. Catalog labels are suggestions, not an
+allowlist. A request to preview is read-only. The labeler does not issue a
+review verdict.
 
 ## Select tests
 
@@ -39,13 +39,14 @@ read-only. The labeler does not issue a review verdict.
    and a rationale citing affected paths and plausible regressions. Freeze
    this assessment, then score every catalog label using the runbook's anchors.
    Cite the coverage evidence for each score; do not adjust the assessment or
-   scores to reach a preferred label count. The helper computes the threshold
-   and selects labels. Use an empty result only for verified docs-only changes
-   that do not affect runnable coverage, builds, or executable examples.
-   Record the SHA, scores, workflow fanout, and missing evidence.
-4. For a preview, report the selection and stop before any write. Otherwise,
-   proceed directly to the runbook's label plan and managed writes under the
-   repository's trusted discovery policy. Do not write if policy or trigger
-   permissions are unknown, the evidence is incomplete, or the head has
-   changed. Report final labels and matched workflow receipts separately.
-   Never change workflow code, rerun jobs, or conflate selection with review.
+   scores to reach a preferred label count. Use the helper's recommendations
+   by default, or choose other task-relevant labels with a reason. Use an empty
+   selection only for verified docs-only changes that do not affect runnable
+   coverage, builds, or executable examples. Record the SHA, workflow fanout,
+   and missing evidence.
+4. For a preview, report the selection and missing definitions and stop before
+   any write. Otherwise, follow the runbook to create and apply missing labels
+   and add applicable done markers last. Do not write if authorization or
+   trigger safety is unknown, evidence is incomplete, or the head has changed.
+   Report final labels and matched workflow receipts separately. Never change
+   workflow code, rerun jobs directly, or conflate selection with review.

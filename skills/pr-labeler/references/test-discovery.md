@@ -2,11 +2,7 @@
 
 Use Node.js 24.8+ and install the trusted Temenos dependencies with
 `bun install --frozen-lockfile --ignore-scripts`. The Bun lockfile records the
-resolved `github:tanaabased/actions#main` commit. The hosted workflow action ref
-is separate; verify that nested action references resolve on GitHub before
-selecting a source SHA for the hosted pilot.
-This skill does not install or change workflows. Temenos's own hosted pilot is
-tracked in [#23](https://github.com/tanaabased/temenos/issues/23).
+resolved `github:tanaabased/actions#main` commit. The skill does not install or change workflows.
 
 ## Read and choose
 
@@ -25,72 +21,82 @@ From that trusted checkout run
 `node skills/pr-labeler/scripts/labeler.js <command> <json-file>`.
 Use temporary input files outside the PR tree.
 
-| Command     | JSON fields                                                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `inventory` | `root`: absolute verified snapshot path                                                                                   |
-| `preview`   | `root`, `target`, and `choice` as described below                                                                         |
-| `plan`      | `target` (`{repository, number, head}`), `policy` (`{prefixes, groups}`), live `labels` (names), and the `preview` result |
-| `next`      | `approvedPlan`, `applied` (number of its writes confirmed), fresh `target`, and fresh `labels`                            |
+| Command     | JSON fields                                                                                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inventory` | `root`: absolute verified snapshot path                                                                                                                    |
+| `preview`   | `root`, `target`, `choice` (below), and `repositoryLabels` (repository label names)                                                                        |
+| `plan`      | `target` (`{repository, number, head}`), live PR `labels`, live `repositoryLabels`, the `preview` result, and optional `retire` (exact old PR label names) |
+| `next`      | `approvedPlan`, `applied` (plan cursor, initially zero), fresh `target`, fresh PR `labels`, and fresh `repositoryLabels`                                   |
 
 For `preview`, pass `choice.assessment` with `breadth` (isolated, cross-area, or
 shared), `risk` (low, moderate, or high), and a nonempty `rationale`. Set it before
-scoring labels. Shared breadth or high risk sets the threshold to 0.5; otherwise
-cross-area breadth or moderate risk sets it to 0.7; isolated low risk sets it to
-0.9. The numbers are rubric values, not probabilities.
+scoring. Shared breadth or high risk sets the recommendation threshold to 0.5;
+otherwise cross-area breadth or moderate risk sets it to 0.7; isolated low risk
+sets it to 0.9. These are rubric values, not probabilities.
 
-Pass `choice.scores` as one `{label, score, reason}` per catalog label. Use 1 for
-direct coverage of changed behavior, 0.75 for a clear dependency or integration
-path, 0.5 for credible indirect coverage, and 0 for no demonstrated connection.
-A score at or above the threshold is included. A missing score or no qualifying
-labels blocks a write. For verified docs-only changes, pass
-`docsOnlyVerified: true` and an empty scores array. Required CI is not scored.
+For the default recommendation, score each catalog label as
+`{label, score, reason}`: 1 for direct coverage, 0.75 for a clear dependency or
+integration path, 0.5 for credible indirect coverage, and 0 for no demonstrated
+connection. A score at or above the threshold is recommended. Override those
+recommendations with `choice.labels`, the exact names to apply, including
+task-relevant names outside the catalog. An uncataloged name can be applied as
+a PR label; do not claim that it selects a test group. For a verified docs-only
+change with no tests to select, pass `docsOnlyVerified: true` and omit scores.
 
-Use `choice.evidenceComplete: true` only when the PR snapshot, diff, and
-workflow applicability have been reviewed. If the recommendation or inventory
-cannot be read in full, return a partial preview and do not plan an apply.
-Use the same immutable snapshot for inventory and preview. The helper does
-not authenticate PR evidence or supply human risk judgment on its own.
-
-`@tanaab/actions/test-discovery` provides the test catalog and resolves selected
-labels to files. Use its `complete` flag, workflow diagnostics, and unresolved
-step inputs to distinguish an incomplete catalog from a complete empty one.
-Actions reports discovery matrices and reusable calls that might hide
-discovery; Temenos does not parse the workflow YAML again.
+Set `choice.evidenceComplete: true` only once the snapshot, diff, and workflow
+applicability have been reviewed. Report incomplete evidence without applying
+the preview. Use the same immutable snapshot for inventory and preview.
+`@tanaab/actions/test-discovery` supplies the catalog; use its `complete` flag,
+workflow diagnostics, and unresolved inputs to identify gaps. The helper
+does not authenticate PR evidence or supply risk judgment.
 
 ## Select and write
 
-Use an operator-approved policy for the specific repository: list the reserved
-prefixes and exact owned group labels, including retired labels to remove.
-Neither the PR nor a label's prefix establishes ownership. Confirm selected
-labels are defined in the repository; if any are missing, ask a maintainer to
-provision them separately. Do not create/delete repository label definitions.
+Read all repository labels separately from the labels attached to the PR.
+Preview reports recommendations, chosen labels, missing definitions, and
+matched groups without writes. For authorized selection, no pre-created labels
+or separately approved catalog are required. Before writing, inspect the
+workflows that the label changes could trigger and verify their permissions
+and credential isolation against the trusted base and exact PR head. Do not
+write if trigger safety or authorization is unknown. Discovery supplies
+suggestions, not authority to run a workflow.
 
-Inspect the applicable workflows and permissions from a trusted base before
-allowing labeled events. Do not proceed if changes to workflow code, the base,
-or credential isolation invalidate that decision. For an explicit preview,
-report the selection without writing. Otherwise, run `plan` with the unchanged
-selection evidence (the helper's `preview` output) and current labels. Keep
-that exact plan in trusted context, not in PR files. A verified review or an
-explicit select request may proceed without per-selection confirmation only
-within the repository's approved policy. A missing policy blocks writes.
+Pass the unchanged preview to `plan` with the live labels. To replace a previous
+test selection, include the exact old group labels in `retire`, including old
+markers when a prefix changes. Confirm from the trusted base, an earlier
+verified selection, or operator direction that each name belongs to that
+selection. A shared prefix or a name found only in the PR is not a reason to
+remove a label. Report any retained labels that also select test groups. Keep
+the plan in trusted context, not in PR files.
 
-Use the GitHub integration as the writer. Before **each** write, read the
-open PR's current head and complete labels and run `next` (start at zero).
-Use only the operation it returns. For GitHub REST, add exactly one label with
-`POST /repos/{owner}/{repo}/issues/{number}/labels`, or remove exactly one with
-`DELETE /repos/{owner}/{repo}/issues/{number}/labels/{encoded_label}`. Resolve
-the existing label's spelling case-insensitively; never replace the full set.
-Remove necessary done markers first, then reconcile groups, then add each
-applicable done marker by itself. No marker is added for an empty selection;
-if already finalized and unchanged, do not toggle it to force a rerun.
+Use the managed GitHub integration as the writer. Before **each** write, read
+the open PR's current head and both complete label lists, then run `next`.
+Execute only its returned operation:
 
-Advance only after a confirmed write. After a failed or uncertain response,
-read the source again, check head and labels, and reconcile the original
-effect before considering any new operation. Do not retry blindly or replay
-a ready marker. Run `next` again after the last write to verify the final state.
-GitHub does not atomically bind label writes to a PR SHA; avoid concurrent
-writers and pushes during apply. On a detected race, stop and report any
-confirmed partial mutations; do not automatically restore markers.
+- For `create`, use `POST /repos/{owner}/{repo}/labels` with the returned name
+  and color. Use a catalog color when available (first supplied color in
+  catalog order if they disagree), otherwise `ededed`. Never edit or delete
+  an existing definition.
+- For `add`, add one name using `POST /repos/{owner}/{repo}/issues/{number}/labels`
+  with a one-element `labels` array. For `remove`, use
+  `DELETE /repos/{owner}/{repo}/issues/{number}/labels/{encoded_label}`.
+  Resolve live spelling case-insensitively; do not replace the full set.
+  The plan provisions definitions first, clears stale markers, reconciles
+  groups, and adds applicable done markers last, one at a time.
+
+After a confirmed write, use the returned cursor plus one for the next call.
+If a create fails or its result is uncertain, reread the repository labels and
+head and rerun `next` at the same cursor. A now-existing name is reused even
+if another writer used different casing or color. If the failed create is still
+pending, stop and report it; do not retry blindly. For an uncertain PR label
+write, reread and confirm the original effect before advancing the cursor;
+do not replay a marker. Run `next` after the last write to verify completion.
+An unchanged finalized selection does not toggle its marker or rerun jobs.
+
+GitHub does not atomically bind writes to a PR SHA. Avoid concurrent PR label
+writers and pushes during apply. On a detected head or tracked label change,
+stop and report any confirmed partial mutations; do not restore markers
+automatically.
 
 ## Verify the result
 
