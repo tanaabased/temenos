@@ -21,7 +21,7 @@ jobs:
           color: 'C9BED3'
   setup:
     needs: select
-    if: needs.select.outputs.files != '[]' && github.event.pull_request.head.repo.full_name == github.repository
+    if: needs.select.outputs.files != '[]'
     runs-on: macos-26
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
