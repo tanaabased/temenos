@@ -18,7 +18,7 @@ jobs:
         uses: tanaabased/actions/test-discovery@main
         with:
           patterns: examples/*/README.md
-          color: 'B7CBD9'
+          color: 'E8EFF5'
   examples:
     name: ${{ matrix.scenario }}
     needs: select
