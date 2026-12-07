@@ -1,7 +1,7 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { buildTestCatalog, discoverTests } from '@tanaab/actions/test-discovery';
+import { buildTestCatalog } from '@tanaab/actions/test-discovery';
 
 const fold = (label) => label.toLowerCase();
 
@@ -41,8 +41,8 @@ export async function inspectInventory(root) {
   return { ...catalog, issues };
 }
 
-export async function previewTests(root, catalog, choice) {
-  const { assessment, scores, evidenceComplete, docsOnlyVerified } = choice;
+export function previewTests(catalog, choice, repositoryLabels) {
+  const { assessment, scores = [], labels, evidenceComplete, docsOnlyVerified } = choice;
   const { breadth, risk, rationale } = assessment ?? {};
   const hasReason = (value) => typeof value === 'string' && value.trim().length > 0;
   if (
@@ -78,20 +78,30 @@ export async function previewTests(root, catalog, choice) {
   if (docsOnlyVerified === true && scores.length) {
     throw new Error('Verified docs-only selections must not supply scores');
   }
-  if (docsOnlyVerified !== true && byLabel.size !== known.size) {
-    issues.push('Not every catalog label was scored');
+  if (
+    labels !== undefined &&
+    (!Array.isArray(labels) ||
+      labels.some((label) => typeof label !== 'string' || !label.trim() || label !== label.trim()))
+  ) {
+    throw new Error('Expected explicit label names');
   }
-  const selected = catalog.labels.filter(
+  const recommended = catalog.labels.filter(
     (label) => (byLabel.get(fold(label))?.score ?? 0) >= threshold,
   );
-  if (docsOnlyVerified !== true && selected.length === 0)
-    issues.push('No label meets the inclusion threshold');
+  const selected = labels ?? recommended;
+  if (!labels && docsOnlyVerified !== true && byLabel.size !== known.size) {
+    issues.push('Not every catalog label was scored');
+  }
+  if (docsOnlyVerified !== true && selected.length === 0) {
+    issues.push('No labels selected');
+  }
+  const selectedNames = new Set(selected.map(fold));
   const workflows = [];
   for (const { workflow, steps, rerunsOnPush } of catalog.workflows) {
     const selection = [];
-    for (const { job, index, inventory, patterns, prefix } of steps) {
+    for (const { job, index, inventory, prefix } of steps) {
       if (!inventory) continue;
-      const { groups } = await discoverTests({ root, patterns, prefix, labels: selected });
+      const groups = inventory.filter(({ label }) => selectedNames.has(fold(label)));
       selection.push({
         job,
         step: index + 1,
@@ -104,8 +114,20 @@ export async function previewTests(root, catalog, choice) {
     }
     workflows.push({ workflow, rerunsOnPush, selection });
   }
+  const markers = workflows.flatMap(({ selection }) =>
+    selection.filter(({ groups }) => groups.length).map(({ prefix }) => `${prefix}discovery-done`),
+  );
+  const existing = new Set(repositoryLabels?.map(fold));
+  const missing = new Map(
+    [...selected, ...markers]
+      .filter((label) => !existing.has(fold(label)))
+      .map((label) => [fold(label), label]),
+  );
   return {
     assessment,
+    recommended,
+    catalogLabels: catalog.labels,
+    missing: repositoryLabels === undefined ? null : [...missing.values()],
     threshold,
     scores: catalog.labels.flatMap((label) => {
       const entry = byLabel.get(fold(label));
