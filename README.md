@@ -27,7 +27,8 @@ in Latin followed by a short, unlabeled Shakespearean-style English quote block.
 
 ## Development
 
-Use the Bun version in [.bun-version](.bun-version). From the repository root:
+Use Bun 1.4.0 or newer for local development. CI pins Bun in
+[.bun-version](.bun-version). From the repository root:
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts

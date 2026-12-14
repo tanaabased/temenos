@@ -4,9 +4,8 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "packageManager": "bun@1.4.4",
   "engines": {
-    "bun": ">=1.4.4 <1.5.0"
+    "bun": ">=1.4.0"
   },
   "scripts": {
     "lint:eslint": "bun run --bun eslint .",
@@ -24,7 +23,7 @@
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "@lando/leia": "2.0.0",
-    "openclaw": "2026.11.12"
+    "openclaw": "2026.12.9"
   },
   "dependencies": {
     "@lickle/lock": "0.0.1",

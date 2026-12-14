@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { describe, it } from 'bun:test';
 
 import { checkCanonPlugin, reconcileCanonPlugin } from '../lib/setup/canon-plugin.js';
 

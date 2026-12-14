@@ -84,8 +84,13 @@ openclaw config validate --json | jq -e '.valid == true'
 
 # should configure TEMENOS's identity, model, tool profile, and recall
 set -euo pipefail
-openclaw config get agents.entries.temenos --json | jq -e '
-  .name == "TEMENOS" and .model.primary == "openai/gpt-6.2-sol" and
+cd "$GITHUB_WORKSPACE"
+expected_model=$(bun -e '
+  const manifest = Bun.YAML.parse(await Bun.file(".agent-system/agent.yaml").text());
+  console.log(manifest.models.default.model);
+')
+openclaw config get agents.entries.temenos --json | jq -e --arg model "$expected_model" '
+  .name == "TEMENOS" and .model.primary == $model and
   .tools.profile == "coding" and .memory.search.rememberAcrossConversations
 '
 
