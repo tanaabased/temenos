@@ -91,9 +91,10 @@ openclaw config get agents.entries.temenos --json | jq -e '
 
 # should expose CANON skills through the loaded plugin
 set -euo pipefail
-openclaw plugins inspect tanaab --runtime --json | jq -e '
-  .plugin.id == "tanaab" and .plugin.enabled and
-  (.install.acceptedSurface.skills | length) > 0
+openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
+  .plugin.id == "tanaab" and .plugin.enabled == true and .plugin.status == "loaded" and
+  .plugin.rootDir == $dist and .install.source == "path" and .install.sourcePath == $dist and
+  (.install.acceptedSurface.skills | type == "array" and length > 0)
 '
 
 # should keep cron disabled after installation

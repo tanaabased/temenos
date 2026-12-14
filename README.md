@@ -43,7 +43,8 @@ These checks do not start OpenClaw or require connected accounts.
 With a compatible OpenClaw and Agent System installation, run
 `openclaw agent-system validate` from the repository root to check the manifest
 without applying setup. The setup tasks target macOS and use Homebrew, Bun, and
-the public Canon checkout.
+the public Canon checkout. Setup builds the `tanaab` plugin and links
+`~/tanaab/canon/dist` into OpenClaw instead of linking the checkout root.
 
 Workspace update is scheduled for 11:30 p.m. and backup for
 1 a.m., both in scheduler-local time. The updater fast-forwards the workspace,
