@@ -84,16 +84,22 @@ openclaw config validate --json | jq -e '.valid == true'
 
 # should configure TEMENOS's identity, model, tool profile, and recall
 set -euo pipefail
-openclaw config get agents.entries.temenos --json | jq -e '
-  .name == "TEMENOS" and .model.primary == "openai/gpt-6.2-sol" and
+cd "$GITHUB_WORKSPACE"
+expected_model=$(bun -e '
+  const manifest = Bun.YAML.parse(await Bun.file(".agent-system/agent.yaml").text());
+  console.log(manifest.models.default.model);
+')
+openclaw config get agents.entries.temenos --json | jq -e --arg model "$expected_model" '
+  .name == "TEMENOS" and .model.primary == $model and
   .tools.profile == "coding" and .memory.search.rememberAcrossConversations
 '
 
 # should expose CANON skills through the loaded plugin
 set -euo pipefail
-openclaw plugins inspect tanaab --runtime --json | jq -e '
-  .plugin.id == "tanaab" and .plugin.enabled and
-  (.install.acceptedSurface.skills | length) > 0
+openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
+  .plugin.id == "tanaab" and .plugin.enabled == true and .plugin.status == "loaded" and
+  .plugin.rootDir == $dist and .install.source == "path" and .install.sourcePath == $dist and
+  (.install.acceptedSurface.skills | type == "array" and length > 0)
 '
 
 # should keep cron disabled after installation
