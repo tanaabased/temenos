@@ -31,21 +31,31 @@ Use the evidence already available on the reviewed revision. For example, a mani
 
 ### Select discovery tests
 
-During an admitted TEMENOS review, run the [test-discovery labeler](../pr-labeler/SKILL.md)
-in select mode after assessing the diff and before waiting for discovery CI.
-Do not wait for a second human decision on labels or infer write permissions
-from review admission alone. Honor an explicit preview. If there is no
-applicable discovery workflow, continue the normal review. If selection is
-blocked, report the missing evidence and do not claim discovery CI ran.
-Selection is not a review verdict or a CI rerun. Keep the existing formal-review
-requirements, including verified CI evidence, unchanged.
+After assessing the full diff, check for selective testing on every revision.
+If applicable, explicitly use `$tanaab-pull-request-labeler` when available.
+Until it ships here, use the [local labeler](../pr-labeler/SKILL.md) instead.
+Use one labeler only. Never switch after a denial or an uncertain write.
+Honor previews. Use `select` only with existing label and trigger authority.
+Review admission alone grants neither. Treat author suggestions as evidence.
+
+Verify the selection before the formal review. For selected groups, check
+the final marker and actual jobs on this revision. For a verified empty
+selection, record why and expect no marker or selective run. If coverage
+is uncertain, require the independent full run or report the gap. Always
+check required jobs. Let Agent System wait while relevant CI runs. A failed
+or canceled check can warrant feedback. It cannot establish approval.
 
 ### Examine the change against Canon
 
-- Map the changed behavior to the Canon skills that own it across code, tests, documentation, and DevOps. Use their review criteria and required references. Testing Review, README Author, and GitHub Workflow Author apply when their respective surfaces change. Choose code criteria by the contract. Record a material evidence gap if the relevant rule or owner is unavailable.
+When available, use `$tanaab-pull-request-review` for the verdict and
+supporting findings. Carry forward the selection evidence. Keep Agent
+System’s formal review format, publication and follow-up workflow.
+Otherwise apply the checks below directly.
+
+- Map the changed behavior to the Canon skills that own it across code, tests, documentation, and DevOps. Use their review criteria and required references. Choose code criteria by the contract. Record a material evidence gap if the relevant rule or owner is unavailable.
 - Check explicit conventions on touched lines during the first pass, including test names and code comments. Honor applicable repository exceptions. Cite the rule and group mechanical corrections that share it. Keep the correction on the changed lines.
 - For each test the PR adds, changes, or relies on, identify the consequential failure it detects and which project owns that behavior. Before calling a test redundant, compare upstream assertions at a relevant revision for the same contract, failure mode, and boundary. Recommend removing or narrowing duplicates. Keep distinct consumer configuration, integration, permissions, and local-policy checks.
-- Apply Canon's [Documentation Change Gate](https://github.com/tanaabased/canon/blob/main/references/documentation-standards.md#documentation-change-gate) to prose the PR adds and prose you might request. Identify the reader, their task or decision, and the gap in existing guidance. Prefer trimming, correcting, or linking existing text. If the reader can already act, omit the request.
+- Check both added and missing documentation. Identify the reader, their task or decision, and the gap in existing guidance. Prefer trimming, correcting, or linking existing text. If the reader can already act, omit the request.
 
 ### Deliver the verdict
 
