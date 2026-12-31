@@ -2,7 +2,7 @@ name: Example Tests
 
 on:
   pull_request:
-    types: [labeled, synchronize]
+    types: [opened, reopened, synchronize, labeled]
 
 permissions:
   contents: read
@@ -11,14 +11,18 @@ jobs:
   select:
     runs-on: ubuntu-24.04
     outputs:
-      files: ${{ steps.select.outputs.files }}
+      files: ${{ steps.full.outputs.files || steps.select.outputs.files }}
     steps:
       - uses: actions/checkout@v7
       - id: select
+        if: github.event.action == 'labeled'
         uses: tanaabased/actions/test-discovery@main
         with:
           patterns: examples/*/README.md
           color: 'E8EFF5'
+      - id: full
+        if: github.event.action != 'labeled'
+        run: echo "files=$(jq -cn '$ARGS.positional' --args examples/*/README.md)" >> "$GITHUB_OUTPUT"
   examples:
     name: ${{ matrix.scenario }}
     needs: select
@@ -43,8 +47,8 @@ jobs:
         uses: tanaabased/actions/setup-bun@v1
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Refresh Homebrew
-        run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
+      - uses: tanaabased/actions/setup-homebrew@main
+      - run: brew --version
       - name: Run Leia example
         env:
           TMPDIR: ${{ runner.temp }}/temenos-example

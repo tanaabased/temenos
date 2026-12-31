@@ -8,6 +8,7 @@ brew "git"
 brew "jq"
 brew "openclaw/tap/gogcli"
 brew "openssh"
+brew "shellcheck"
 
 if Hardware::CPU.arm?
   npm "sqlite-vec-darwin-arm64"

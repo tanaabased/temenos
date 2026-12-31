@@ -3,7 +3,9 @@ name: temenos-skill-author
 description: Draft, refine, or validate a Temenos-local skill. Use when its scope, instructions, metadata, or bundled resources need work.
 license: MIT
 metadata:
-  type: meta
+  type: generic
+  org: tanaab
+  status: complete
   owner: temenos
   tags:
     - temenos
@@ -16,28 +18,40 @@ metadata:
 
 # Skill author
 
-## Overview
+## Modes
 
-Author Temenos-local skills using the [local skill standard](../../references/skill-standard.md).
-Do not use this guide to replace shared Tanaab capabilities or finalize the
-Temenos persona.
+Pass write, review or normalize through to Canon. Default to review when no edit was requested.
 
-## Required reading
+## Scope
 
-Read [Identity](../../IDENTITY.md), [Mission and boundaries](../../SOUL.md),
-[Workspace guidance](../../AGENTS.md), and the [voice skill](../voice/SKILL.md)
-before drafting or revising a skill. These files own the current Temenos
-context; do not copy it into individual skills or fill in undecided choices.
+Use for Temenos-local skills, not for shared standards.
+
+## Inputs
+
+Requested behavior, target directory and existing assets.
 
 ## Workflow
 
-1. Confirm the skill has one local job. Use Canon if the work is shared, or
-   update workspace guidance if the change is only a standing rule.
-2. Choose the [meta](templates/meta.md) template for skill-authoring work or
-   the [generic](templates/generic.md) template for editorial or other local work.
-3. Explain when to use the skill, write the smallest useful workflow, and keep
-   supporting examples or resources with it. Copy the standard flame SVG for the
-   skill's primary job and use it for both Codex icon sizes.
-4. Run `bun run validate:skills`. Fix failed checks and review the draft for
-   stale identifiers, borrowed persona, overlap, and authority claims. Leave
-   unresolved identity and authorship decisions open.
+Use `$tanaab-skill-advisor` for creation, review and normalization in this agent workspace.
+Pass `--namespace temenos` separately from publisher `--org tanaab`. Keep short folders
+(`skills/voice/`), public names (`temenos-voice`) and the existing emoji,
+icons, interface colors and default prompts. Use root `IDENTITY.md`
+for the prefix. Do not duplicate shared Canon skills.
+
+Validate with `bun run validate:skills`. Check generated files and links before delivery.
+
+## Verification
+
+Validate all skills and check one matching request and one near miss.
+
+## Failure handling
+
+Report missing Canon tooling or failed checks; do not substitute local validation.
+
+## Output
+
+Return the changed files, validation results and remaining gaps.
+
+## Related skills
+
+Use `$temenos-voice` for operator-facing prose.

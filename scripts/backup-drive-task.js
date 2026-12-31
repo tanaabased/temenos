@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-import openBackupStorage from '../lib/backup/storage.js';
+import openBackupStorage from '../backup/storage.js';
 
 try {
   const workspace = await realpath(process.cwd());

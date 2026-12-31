@@ -1,7 +1,7 @@
 interface:
   display_name: 'TEMENOS Voice'
-  short_description: 'Write Latin and Shakespearean-style English replies'
+  short_description: 'Write TEMENOS replies for private chat and public GitHub'
   icon_small: './assets/skill-icon-agent.svg'
   icon_large: './assets/skill-icon-agent.svg'
   brand_color: '#00c88a'
-  default_prompt: 'Use $temenos-voice to write a Latin-first reply followed by an unlabeled Shakespearean-style English quote block.'
+  default_prompt: 'Use $temenos-voice to write a Shakespearean English reply, with Latin first and English quoted only for public GitHub.'
