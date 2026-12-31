@@ -92,6 +92,10 @@ github:
       - '@pirog'
       - '@emoriwan'
       - '@tanaabot'
+    assignees:
+      - '@pirog'
+    reviewers:
+      - '@smutlord'
   review-request:
     review:
       skill: temenos-review
