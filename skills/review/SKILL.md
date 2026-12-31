@@ -31,15 +31,21 @@ Use the evidence already available on the reviewed revision. For example, a mani
 
 ### Select discovery tests
 
-After assessing the full diff, check for selective testing on every revision.
-If applicable, explicitly use `$tanaab-pull-request-labeler` when available.
-Until it ships here, use the [local labeler](../pr-labeler/SKILL.md) instead.
-Use one labeler only. Never switch after a denial or an uncertain write.
-Honor previews. Use `select` only with existing label and trigger authority.
-Review admission alone grants neither. Treat author suggestions as evidence.
+On each revision, choose coverage independently from the full diff. If selective
+CI applies, invoke `$tanaab-pull-request-labeler` in `select` mode before waiting
+for CI. Honor explicit preview requests. Otherwise, complete the labeler’s
+safety checks and proceed without asking the operator.
+
+For this verified review, you’re authorized to create missing test-group labels
+and discovery markers in the repository, add or remove them on this PR and
+trigger the corresponding workflows. Preserve unrelated labels and repository
+access limits. Never rerun CI directly.
+
+If the Canon labeler is unavailable, use the [local labeler](../pr-labeler/SKILL.md)
+under the same rules. Never switch after a denial or an uncertain write.
 
 Verify the selection before the formal review. For selected groups, check
-the final marker and actual jobs on this revision. For a verified empty
+the final marker, jobs and results on this revision. For a verified empty
 selection, record why and expect no marker or selective run. If coverage
 is uncertain, require the independent full run or report the gap. Always
 check required jobs. Let Agent System wait while relevant CI runs. A failed
