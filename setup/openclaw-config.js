@@ -120,10 +120,9 @@ export function checkOpenClawConfig() {
   return configPatchSatisfied(current, patch);
 }
 
-export function applyOpenClawConfig() {
-  const { current, patch } = desiredConfig();
+export function applyOpenClawConfig({ current, patch } = desiredConfig(), execute = run) {
   if (configPatchSatisfied(current, patch)) return;
   const input = JSON.stringify(patch);
-  run('openclaw', ['config', 'patch', '--stdin', '--dry-run', '--json'], { input });
-  run('openclaw', ['config', 'patch', '--stdin'], { input });
+  execute('openclaw', ['config', 'patch', '--stdin', '--dry-run', '--json'], { input });
+  execute('openclaw', ['config', 'patch', '--stdin'], { input });
 }

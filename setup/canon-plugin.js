@@ -21,6 +21,24 @@ function isDirectory(path) {
   }
 }
 
+const requiredSkills = ['pull-request-labeler', 'pull-request-review', 'selective-testing-advisor'];
+
+function missingSkills(dist) {
+  return requiredSkills.filter((skill) => {
+    const file = statSync(join(dist, 'skills', skill, 'SKILL.md'), { throwIfNoEntry: false });
+    return !file?.isFile() || file.size === 0;
+  });
+}
+
+function requireSkills(dist) {
+  const missing = missingSkills(dist);
+  if (missing.length) {
+    throw new Error(
+      `Missing Canon skills: ${missing.join(', ')}. Preserve local edits in ~/tanaab/canon, update to Canon v1.1.0 or newer, run bun install --frozen-lockfile and bun run build:plugin there, then retry setup.`,
+    );
+  }
+}
+
 function requireCanon() {
   const canon = canonPath();
   if (!isDirectory(join(canon, '.git'))) throw new Error('Canon is not ready.');
@@ -73,7 +91,8 @@ export function checkCanonPlugin(inspection = inspectPlugin('tanaab'), canon = c
   return (
     pluginInspectionHealthy(inspection, 'tanaab') &&
     inspection.plugin.status === 'loaded' &&
-    inspection.plugin.rootDir === join(canon, 'dist')
+    inspection.plugin.rootDir === join(canon, 'dist') &&
+    missingSkills(join(canon, 'dist')).length === 0
   );
 }
 
@@ -91,9 +110,11 @@ export function reconcileCanonPlugin(canon, ops) {
   const dist = join(canon, 'dist');
   const inspection = ops.inspect('tanaab');
   const current = registration(canon, ops.read);
+  if (current.linked && inspection?.plugin?.rootDir === dist) requireSkills(dist);
   if (!current.linked || !canonPluginInspectionHealthy(inspection, canon)) {
     ops.run('bun', ['install', '--frozen-lockfile'], { cwd: canon });
     ops.run('bun', ['run', 'build:plugin'], { cwd: canon });
+    requireSkills(dist);
     ops.install(dist, { force: true, link: true });
   } else if (current.clean) {
     return;

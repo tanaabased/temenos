@@ -96,7 +96,7 @@ openclaw config get agents.entries.temenos --json | jq -e --arg model "$expected
 
 # should enable shared recall without another agent and load the installed vector extension
 set -euo pipefail
-openclaw config get plugins.entries.active-memory.enabled --json | jq -e '. == true'
+openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .config.enabled'
 openclaw config get memory.search --json | jq -e '.enabled and .rememberAcrossConversations'
 shellcheck --version
 extension=$(openclaw config get agents.entries.temenos.memory.search.store.vector.extensionPath --json | jq -er '.')

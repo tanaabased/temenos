@@ -1,10 +1,25 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { beforeEach, afterEach, describe, it } from 'bun:test';
 
 import { checkCanonPlugin, reconcileCanonPlugin } from '../canon-plugin.js';
 
-const canon = '/home/example/tanaab/canon';
-const dist = `${canon}/dist`;
+let root;
+let canon;
+let dist;
+const routes = ['pull-request-labeler', 'pull-request-review', 'selective-testing-advisor'];
+beforeEach(() => {
+  mkdirSync('.scratch', { recursive: true });
+  root = mkdtempSync('.scratch/canon-plugin-');
+  canon = process.cwd() + '/' + root + '/tanaab/canon';
+  dist = canon + '/dist';
+  for (const skill of routes) {
+    const dir = dist + '/skills/' + skill;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(dir + '/SKILL.md', '# ' + skill);
+  }
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 function fixture(paths) {
   const state = { paths, effects: [], inspection: null };
@@ -47,6 +62,26 @@ describe('setup/canon-plugin', () => {
     assert.equal(checkCanonPlugin({ plugin }, canon), true);
     assert.equal(checkCanonPlugin({ plugin, install: { sourcePath: canon } }, canon), true);
   });
+
+  for (const route of routes) {
+    it(
+      'should reject a loaded upgrade missing ' + route + ' without modifying the checkout',
+      () => {
+        const { state, ops } = fixture([dist]);
+        ops.install(dist, { force: true, link: true });
+        state.paths = [dist];
+        state.effects = [];
+        assert.equal(checkCanonPlugin(state.inspection, canon), true);
+        rmSync(dist + '/skills/' + route + '/SKILL.md');
+        assert.equal(checkCanonPlugin(state.inspection, canon), false);
+        assert.throws(
+          () => reconcileCanonPlugin(canon, ops),
+          /Preserve local edits.*build:plugin/u,
+        );
+        assert.deepEqual(state.effects, []);
+      },
+    );
+  }
 
   it('should reject missing, inactive, or incorrectly located plugins', () => {
     const plugin = { id: 'tanaab', rootDir: dist, status: 'loaded', enabled: true };

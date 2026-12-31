@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'bun:test';
 
 import {
+  applyOpenClawConfig,
   buildOpenClawConfigPatch,
   configPatchSatisfied,
   loadOpenClawConfigFragment,
@@ -40,8 +41,33 @@ describe('setup/openclaw-config', () => {
     const patch = buildPatch(current);
     assert.equal(patch.channels, undefined);
     assert.equal(patch.bindings, undefined);
-    assert.deepEqual(patch.plugins, { entries: { 'active-memory': { enabled: true } } });
+    assert.deepEqual(patch.plugins, {
+      entries: { 'active-memory': { enabled: true, config: { enabled: true } } },
+    });
     assert.deepEqual(current, original);
+  });
+
+  it('should unpause an already loaded plugin once and preserve unrelated options', () => {
+    const current = buildPatch();
+    const plugin = current.plugins.entries['active-memory'];
+    plugin.config = { enabled: false, logging: true };
+    const commands = [];
+    function apply() {
+      applyOpenClawConfig({ current, patch: buildPatch(current) }, (tool, args, { input }) => {
+        commands.push([tool, ...args]);
+        if (!args.includes('--dry-run')) {
+          const patch = JSON.parse(input);
+          Object.assign(plugin.config, patch.plugins.entries['active-memory'].config);
+        }
+      });
+    }
+    apply();
+    assert.deepEqual(plugin.config, { enabled: true, logging: true });
+    apply();
+    assert.deepEqual(commands, [
+      ['openclaw', 'config', 'patch', '--stdin', '--dry-run', '--json'],
+      ['openclaw', 'config', 'patch', '--stdin'],
+    ]);
   });
 
   it('should enable recall on the first install or alongside another agent and converge', () => {
