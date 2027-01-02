@@ -56,9 +56,16 @@ git remote set-url origin git@github.com:tanaabased/temenos.git
 openclaw gateway stop
 openclaw agent-system credentials set op
 
-# Validate, install, and confirm temenos is registered to this checkout before continuing.
+# Validate and install the workspace.
 openclaw agent-system validate
 openclaw agent-system install
+```
+
+With the Gateway stopped, Install may defer work (`partial`, exit 2). Continue
+in that case. If Install failed (exit 1), resolve the error before continuing.
+
+```sh
+# Confirm temenos is registered to this checkout before signing in.
 openclaw agents list
 
 # With the Gateway stopped, sign in to OpenAI separately and prefer TEMENOS’s profile.
@@ -68,11 +75,18 @@ openclaw models auth order set --provider openai --agent temenos openai:temenos
 # Start the Gateway again before checking the scheduler.
 openclaw gateway start
 openclaw gateway status
+```
 
-# Only if Install reported automation-sync-deferred, run this without repeating setup:
-# openclaw agent-system automations sync
+If Install deferred work, rerun it with the Gateway running to finish session
+enrollment, intake, and scheduling.
 
-# Check installed readiness, saved schedules, and GitHub identity (expected: 5acredflame).
+```sh
+openclaw agent-system install
+```
+
+Check readiness, saved schedules, and GitHub identity (expected `5acredflame`).
+
+```sh
 openclaw agent-system doctor
 openclaw agent-system automations list
 openclaw agent-system tool gh -- api user --jq .login
