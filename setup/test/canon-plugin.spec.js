@@ -7,7 +7,12 @@ import { checkCanonPlugin, reconcileCanonPlugin } from '../canon-plugin.js';
 let root;
 let canon;
 let dist;
-const routes = ['pull-request-labeler', 'pull-request-review', 'selective-testing-advisor'];
+const routes = [
+  'pull-request-labeler',
+  'pull-request-review',
+  'selective-testing-advisor',
+  'skill-advisor',
+];
 beforeEach(() => {
   mkdirSync('.scratch', { recursive: true });
   root = mkdtempSync('.scratch/canon-plugin-');

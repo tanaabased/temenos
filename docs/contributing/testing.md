@@ -6,9 +6,11 @@ one operator goal per example: [registration](../../examples/workspace/README.md
 or [cold install](../../examples/setup/README.md). Only run installation on a
 disposable host with isolated accounts and disabled scheduling.
 
-On pushes, discovery runs only the groups selected by the current labels. For a
-full fallback select both `ci:setup` and `ci:workspace` before adding
-`ci:discovery-done`. Verify the actual jobs on the new commit.
+On each push to a PR with `ci:discovery-done`, discovery reruns the selected groups.
+To run both examples without discovery, open **Actions → Example Tests**.
+Choose **Run workflow** and select the trusted branch you reviewed. The setup
+example uses the test account. Verify that the run’s commit matches the intended
+revision and both examples passed.
 
 To check recall, install TEMENOS alone, then repeat with another fixture agent.
 In one private conversation save a unique, non-sensitive marker. In a new private

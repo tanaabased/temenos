@@ -3,12 +3,17 @@ name: Example Tests
 on:
   pull_request:
     types: [labeled, synchronize]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+
 jobs:
   select:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     outputs:
       files: ${{ steps.select.outputs.files }}
@@ -28,9 +33,7 @@ jobs:
       matrix:
         scenario: ${{ fromJSON(needs.select.outputs.files) }}
     runs-on: macos-26
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
-    steps:
+    steps: &run-examples
       - name: Check out code
         uses: actions/checkout@v7
       - name: Add Leia to PATH
@@ -57,3 +60,13 @@ jobs:
       - name: Report OpenClaw diagnostics
         if: failure()
         run: openclaw-diagnostics
+
+  full:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
+    name: ${{ matrix.scenario }}
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [examples/setup/README.md, examples/workspace/README.md]
+    steps: *run-examples

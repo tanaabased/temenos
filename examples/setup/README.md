@@ -109,7 +109,7 @@ node --experimental-sqlite --input-type=module -e '
 
 # should expose CANON skills through the loaded plugin
 set -euo pipefail
-for skill in pull-request-review pull-request-labeler selective-testing-advisor; do
+for skill in pull-request-review pull-request-labeler selective-testing-advisor skill-advisor; do
   test -s "$HOME/tanaab/canon/dist/skills/$skill/SKILL.md"
 done
 openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '

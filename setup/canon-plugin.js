@@ -21,7 +21,12 @@ function isDirectory(path) {
   }
 }
 
-const requiredSkills = ['pull-request-labeler', 'pull-request-review', 'selective-testing-advisor'];
+const requiredSkills = [
+  'pull-request-labeler',
+  'pull-request-review',
+  'selective-testing-advisor',
+  'skill-advisor',
+];
 
 function missingSkills(dist) {
   return requiredSkills.filter((skill) => {

@@ -29,6 +29,11 @@ test('checked-in setup resolves task files', () => {
   }
 });
 
+test('review guidance resolves from the agent workspace', () => {
+  const { guidance } = manifest.github['review-request'].review;
+  assert.ok(readFileSync(new URL(guidance.file, root), 'utf8').trim());
+});
+
 test('backup policy requires OpenClaw state and respects Git ignores', () => {
   assert.equal(manifest.backup['openclaw-state'], 'required');
   assert.equal(manifest.backup['git-ignore'], true);

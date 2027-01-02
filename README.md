@@ -146,6 +146,10 @@ bun run test
 These checks do not start OpenClaw or require connected accounts. Operational
 Leia scenarios run in [CI](.github/workflows/pr-examples-tests.yml).
 
+## Security
+
+Report vulnerabilities privately using the [security policy](SECURITY.md).
+
 ## Issues, Questions and Support
 
 Use the [GitHub issue forms](https://github.com/tanaabased/temenos/issues/new/choose)
