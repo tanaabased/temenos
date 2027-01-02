@@ -4,8 +4,8 @@ umask 077
 
 source "${BASH_SOURCE[0]%/*}/maintenance-report.sh"
 
-[[ $# == 0 ]] || { echo 'Nightly backup accepts no arguments.' >&2; exit 1; }
-: "${AGENT_SYSTEM_GOG:?Run through the managed Agent System automation.}"
+[[ $# == 0 ]] || { echo 'nightly backup accepts no arguments.' >&2; exit 1; }
+: "${AGENT_SYSTEM_GOG:?run through the managed AGENT SYSTEM automation.}"
 command -v jq >/dev/null || { echo 'jq missing; run managed setup before activating nightly backup.' >&2; exit 1; }
 folder='18FSkce42V-RtPdvmPkfiqBidpOFYIV2a'
 stage=create
@@ -15,13 +15,13 @@ finish() {
   trap - EXIT
   if [[ $result != 0 ]]; then
     if $delivered; then
-      message="Backup delivered; $stage failed."
+      message="backup delivered; $stage failed."
     else
-      message="Backup not delivered; $stage failed. Local archives retained."
+      message="backup not delivered; $stage failed. local archives retained."
     fi
     printf '%s\n' "$message" >&2
   else
-    message='Backup delivered; local nightly archives removed; remote retention completed.'
+    message='backup delivered; local nightly archives removed; remote retention completed.'
   fi
   maintenance_report backup-agent 'BACKUP AGENT' "$result" "$message" || :
   exit "$result"
@@ -29,7 +29,7 @@ finish() {
 trap finish EXIT
 trap 'exit 1' INT TERM
 
-# Create owns capture selection and archive verification.
+# the create command selects files and verifies the archive
 created=$(openclaw agent-system backup create --json)
 archive=$(jq -er 'select(.status == "created" and .agentId == "temenos") | .archive | strings' <<< "$created")
 output=$(jq -er '.settings.output | strings' <<< "$created")
@@ -45,7 +45,7 @@ mv "$archive" "$output/$nightly"
 archive=$output/$nightly
 
 stage=upload
-# Keep the existing private destination requirement, not a second integrity check.
+# require a private destination before uploading
 "$AGENT_SYSTEM_GOG" drive get "$folder" --fields id,mimeType,driveId,capabilities,permissions |
   jq -e --arg folder "$folder" '.file | .id == $folder and
     .mimeType == "application/vnd.google-apps.folder" and (.driveId | not) and
@@ -63,7 +63,7 @@ for path in "$output"/temenos-nightly-*.tar.gz; do
   rm -- "$path"
 done
 
-# Preserve the existing five-owned-nightly-file rotation, never broaden its namespace.
+# rotate only owned nightly archives and keep five
 stage='remote retention'
 files='[]'
 page=''
@@ -97,7 +97,7 @@ remove=$(jq -r --arg id "$remote" '[.[] | select(.id != $id)][4:] | .[].id' <<< 
 while IFS= read -r id; do
   [[ -n $id ]] || continue
   expected=$(jq -r --arg id "$id" '.[] | select(.id == $id) | .name' <<< "$owned")
-  # Recheck ownership and destination immediately before the existing destructive operation.
+  # recheck ownership and destination immediately before deletion
   "$AGENT_SYSTEM_GOG" drive get "$id" --fields id,name,mimeType,parents,ownedByMe,trashed |
     jq -e --arg id "$id" --arg expected "$expected" --arg folder "$folder" --arg pattern "^temenos-nightly-$pattern$" '
       .file | .id == $id and .name == $expected and .ownedByMe == true and .trashed != true and

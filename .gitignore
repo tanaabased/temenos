@@ -1,12 +1,12 @@
-# Private OpenClaw context
+# private OPENCLAW context
 /MEMORY.md
 /DREAMS.md
 /memory/
 
-# One-time OpenClaw bootstrap artifact
+# one-time OPENCLAW bootstrap artifact
 /BOOTSTRAP.md
 
-# Local-only workspace material
+# local-only workspace material
 /agent.local.yaml
 /.agent-system/agent.local.yaml
 /.private/
@@ -16,7 +16,7 @@
 /.agent-system/repositories/
 /.agent-system/worktrees/
 
-# OpenClaw runtime state belongs outside this workspace
+# OPENCLAW runtime state belongs outside this workspace
 /.openclaw/
 /openclaw-workspace-state.json
 /openclaw.json
@@ -25,7 +25,7 @@
 /credentials/
 /sessions/
 
-# Secrets and credentials
+# secrets and credentials
 **/.env
 **/.env.*
 !**/.env.example
@@ -39,7 +39,7 @@
 **/id_*
 !**/id_*.pub
 
-# Logs and temporary output
+# logs and temporary output
 *.log
 logs
 .cache
@@ -48,13 +48,13 @@ logs
 cache
 temp
 
-# Dependencies, builds, and test output
+# dependencies, builds, and test output
 node_modules
 build
 coverage/
 .nyc_output
 
-# Common operating-system and editor files
+# common operating-system and editor files
 .*.swp
 ._*
 .DS_Store
@@ -62,7 +62,7 @@ coverage/
 *.jxp
 *.sublime-*
 
-# Legacy local-tool artifacts
+# legacy local-tool artifacts
 .git
 .hg
 .sign
@@ -71,5 +71,5 @@ coverage/
 .wafpickle-*
 *.tar
 
-# Agent System local Codex configuration.
+# AGENT SYSTEM local CODEX configuration
 .codex/config.toml

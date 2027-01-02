@@ -23,7 +23,7 @@ set -eu
 cd "$GITHUB_WORKSPACE"
 test ! -e .agent-system/agent.local.yaml
 test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" || {
-  printf 'OP_SERVICE_ACCOUNT_TOKEN is missing; check the TEMENOSKEY Actions secret.\n' >&2
+  printf 'OP_SERVICE_ACCOUNT_TOKEN is missing; check the TEMENOSKEY GITHUB ACTIONS secret.\n' >&2
   exit 1
 }
 openclaw agent-system credentials set op --from-env
@@ -51,7 +51,7 @@ test ! -e .agent-system/agent.local.yaml
 unset OP_SERVICE_ACCOUNT_TOKEN
 umask 077
 test -f "$TMPDIR/gateway-ready" || {
-  printf 'Cold install blocked: the Gateway readiness check did not pass.\n' >&2
+  printf 'cold install blocked: the gateway readiness check did not pass.\n' >&2
   exit 1
 }
 openclaw agent-system install --yes --json > "$TMPDIR/install.json"

@@ -54,7 +54,7 @@ jobs:
           SCENARIO: ${{ matrix.scenario }}
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.TEMENOSKEY }}
         run: |
-          echo "Testing $(git rev-parse HEAD): $SCENARIO"
+          echo "testing $(git rev-parse HEAD): $SCENARIO"
           mkdir -p "$TMPDIR"
           leia "$SCENARIO" --shell bash --retry 0
       - name: Report OpenClaw diagnostics

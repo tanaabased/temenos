@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -20,14 +20,6 @@ const file = (id, day) => ({
 });
 if (args[0] === 'agent-system') {
   if (mode === 'create-failure') process.exit(1);
-  if (mode === 'hold-create') {
-    writeFileSync('ready', 'ready');
-    const deadline = Date.now() + 5000;
-    while (!existsSync('release')) {
-      if (Date.now() > deadline) process.exit(5);
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-  }
   writeFileSync(join(output, name), 'completed archive bytes');
   emit({
     status: 'created',

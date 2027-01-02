@@ -17,8 +17,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../../scripts/backup-drive-task.js', import.meta.url));
-const fixture = fileURLToPath(new URL('./backup-nightly-fixture.js', import.meta.url));
+const script = fileURLToPath(new URL('./backup-drive-task.js', import.meta.url));
+const fixture = fileURLToPath(new URL('../backup/test/backup-drive-fixture.js', import.meta.url));
 const old = 'temenos-nightly-2026-11-12T08-00-00-000Z-00000000-0000-4000-8000-000000000000.tar.gz';
 const link = old.replace('11-12T', '11-11T');
 const manual = old.replace('temenos-nightly-', 'temenos-');
@@ -80,7 +80,7 @@ describe('scripts/backup-drive-task', () => {
     const report = JSON.parse(result.stdout);
     assert.equal(report.schema, 'agent-system.report');
     assert.equal(report.cards[0].id, 'backup-agent');
-    assert.match(report.cards[0].body, /Backup delivered/);
+    assert.match(report.cards[0].body, /backup delivered/);
   });
   for (const mode of ['create-failure', 'upload-failure', 'upload-malformed', 'public-folder']) {
     it(`should retain local archives and skip cleanup after ${mode}`, async () => {
@@ -100,7 +100,7 @@ describe('scripts/backup-drive-task', () => {
     assert.match(result.stderr, /delivered; local cleanup failed/);
     const { cards } = JSON.parse(result.stdout);
     assert.match(cards[0].body, /RUN FAILED/);
-    assert.match(cards[0].body, /Backup delivered; local cleanup failed/);
+    assert.match(cards[0].body, /backup delivered; local cleanup failed/);
     assert((await readdir(output)).includes(old));
     assert(!(await calls()).some((call) => call[2] === 'delete'));
   });

@@ -16,7 +16,7 @@ metadata:
     homepage: https://github.com/tanaabased/temenos/tree/main/skills/voice
 ---
 
-# TEMENOS voice
+# TEMENOS Voice
 
 ## Modes
 

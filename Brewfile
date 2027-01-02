@@ -1,4 +1,4 @@
-# temenos's dependencies, reconciled by Agent System's brew-dependencies setup step.
+# AGENT SYSTEM reconciles TEMENOS dependencies during brew-dependencies setup
 
 tap "openclaw/tap", trusted: true
 

@@ -8,27 +8,27 @@ step() {
   local label=$1 detail=$2
   shift 2
   if [ "$result" -ne 0 ]; then
-    rows+=("| $label | — Not run | — |")
+    rows+=("| $label | — not run | — |")
   elif "$@" >&2; then
-    rows+=("| $label | ✅ Complete | $detail |")
+    rows+=("| $label | ✅ complete | $detail |")
   else
     result=$?
-    rows+=("| $label | ❌ Failed | Exit $result |")
+    rows+=("| $label | ❌ failed | exit $result |")
   fi
 }
 
 rows=()
-step Repository 'Fast-forward-only pull completed.' "${AGENT_SYSTEM_GIT:?}" pull --ff-only
+step Repository 'fast-forward-only pull completed.' "${AGENT_SYSTEM_GIT:?}" pull --ff-only
 if [ "$result" -eq 0 ]; then
   revision=$("$AGENT_SYSTEM_GIT" rev-parse --short HEAD) || revision=unknown
   if [[ "$revision" =~ ^[0-9a-f]{7,64}$ ]]; then
-    rows[0]="| Repository | ✅ Complete | $revision |"
+    rows[0]="| Repository | ✅ complete | $revision |"
   fi
 fi
-step Dependencies 'Frozen dependencies installed.' bun install --frozen-lockfile --ignore-scripts
-step Install 'Configuration applied; setup skipped.' openclaw agent-system install --skip-setup
+step Dependencies 'frozen dependencies installed.' bun install --frozen-lockfile --ignore-scripts
+step Install 'configuration applied with setup skipped.' openclaw agent-system install --skip-setup
 
 maintenance_report update-agent 'UPDATE AGENT' "$result" \
   '| STEP | STATUS | RESULT |' '| --- | --- | --- |' "${rows[@]}" \
-  '| Doctor | — Not run | Not part of this update. |' || :
+  '| Doctor | — not run | skipped by design. |' || :
 exit "$result"

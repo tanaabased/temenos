@@ -25,12 +25,12 @@ function inspectWorkspaceMemory(workspace) {
 
   if (fileType !== 'absent' && fileType !== 'a file') {
     throw new Error(
-      `Workspace memory path ${memoryFile} must be a regular file; found ${fileType}.`,
+      `workspace memory path ${memoryFile} must be a regular file; found ${fileType}.`,
     );
   }
   if (directoryType !== 'absent' && directoryType !== 'a directory') {
     throw new Error(
-      `Workspace memory path ${memoryDirectory} must be a directory; found ${directoryType}.`,
+      `workspace memory path ${memoryDirectory} must be a directory; found ${directoryType}.`,
     );
   }
 

@@ -1,8 +1,11 @@
 # Testing a workspace change
 
-Run the [development checks](../../README.md#development) first. Add failure modes to
-the owning capability’s `test/` directory. Use [Leia](../../examples/AGENTS.md) for
-one operator goal per example: [registration](../../examples/workspace/README.md)
+Run the [development checks](../../README.md#development) first. Keep
+`<stem>.spec.js` beside the module and `<stem>.component.spec.js` beside the
+entry point. Reserve `test/` for shared fixtures and checks that span capabilities.
+
+Use [Leia](../../examples/AGENTS.md) for one operator goal per example, such as
+[registration](../../examples/workspace/README.md)
 or [cold install](../../examples/setup/README.md). Only run installation on a
 disposable host with isolated accounts and disabled scheduling.
 

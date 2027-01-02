@@ -1,9 +1,9 @@
 import { test, expect } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ensureCanonCheckout } from '../canon-checkout.js';
+import { ensureCanonCheckout } from './canon-checkout.js';
 
-test('should clone only on first setup and preserve a dirty Canon checkout', () => {
+test('should clone only on first setup and preserve a dirty CANON checkout', () => {
   mkdirSync('.scratch', { recursive: true });
   const home = mkdtempSync('.scratch/checkout-');
   try {

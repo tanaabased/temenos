@@ -19,6 +19,6 @@ try {
   }
 } catch (error) {
   const reason = /^[a-z-]+$/u.test(error.message) ? error.message : 'backup-storage-unavailable';
-  process.stderr.write(`Backup not started: ${reason}.\n`);
+  process.stderr.write(`backup not started: ${reason}.\n`);
   process.exitCode = 1;
 }

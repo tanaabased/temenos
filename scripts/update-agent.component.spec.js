@@ -72,6 +72,6 @@ fi
     assert.equal(readFileSync(trace, 'utf8').trim(), 'managed-git pull --ff-only');
     const { cards } = JSON.parse(result.stdout);
     assert.match(cards[0].body, /RUN FAILED/);
-    assert.match(cards[0].body, /Exit 17/);
+    assert.match(cards[0].body, /exit 17/);
   });
 });

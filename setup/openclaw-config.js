@@ -40,7 +40,7 @@ function mergeUniqueStrings(current, desired) {
 export function loadOpenClawConfigFragment(path = configFragmentPath) {
   return requireObject(
     parseJson(readFileSync(path, 'utf8'), 'openclaw.patch.json'),
-    'temenos OpenClaw config fragment',
+    'TEMENOS OPENCLAW config fragment',
   );
 }
 
@@ -58,22 +58,22 @@ export function withoutCanonSkillDir(extraDirs, canon, home) {
 }
 
 export function buildOpenClawConfigPatch(fragment, current, options) {
-  const patch = structuredClone(requireObject(fragment, 'temenos OpenClaw config fragment'));
+  const patch = structuredClone(requireObject(fragment, 'TEMENOS OPENCLAW config fragment'));
   const currentTools = current?.agents?.entries?.[agentId]?.tools;
-  if (currentTools !== undefined) requireObject(currentTools, 'OpenClaw temenos tools config');
+  if (currentTools !== undefined) requireObject(currentTools, 'OPENCLAW TEMENOS tools config');
 
   const patchTools = requireObject(
     patch?.agents?.entries?.[agentId]?.tools,
-    'temenos OpenClaw tools fragment',
+    'TEMENOS OPENCLAW tools fragment',
   );
   patchTools.alsoAllow = mergeUniqueStrings(
-    requireStringArray(currentTools?.alsoAllow, 'OpenClaw temenos additional tool grants'),
-    requireStringArray(patchTools.alsoAllow, 'temenos additional tool grants'),
+    requireStringArray(currentTools?.alsoAllow, 'OPENCLAW TEMENOS additional tool grants'),
+    requireStringArray(patchTools.alsoAllow, 'TEMENOS additional tool grants'),
   );
 
   const currentExtraDirs = current?.skills?.load?.extraDirs;
   if (currentExtraDirs !== undefined) {
-    const extraDirs = requireStringArray(currentExtraDirs, 'OpenClaw extra skill directories');
+    const extraDirs = requireStringArray(currentExtraDirs, 'OPENCLAW extra skill directories');
     const retainedDirs = withoutCanonSkillDir(extraDirs, options.canonPath, options.home);
     if (retainedDirs.length !== extraDirs.length) {
       patch.skills ??= {};
@@ -105,7 +105,7 @@ function desiredConfig() {
   const home = process.env.HOME;
   if (!home) throw new Error('HOME is unavailable.');
   const vectorExtensionPath = installedVectorExtensionPath();
-  if (!existsSync(vectorExtensionPath)) throw new Error('SQLite vector extension is unavailable.');
+  if (!existsSync(vectorExtensionPath)) throw new Error('SQLITE vector extension is unavailable.');
   const current = inspectConfig();
   const patch = buildOpenClawConfigPatch(loadOpenClawConfigFragment(), current, {
     canonPath: resolve(home, 'tanaab', 'canon'),

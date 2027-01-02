@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { beforeEach, afterEach, describe, it } from 'bun:test';
 
-import { checkCanonPlugin, reconcileCanonPlugin } from '../canon-plugin.js';
+import { checkCanonPlugin, reconcileCanonPlugin } from './canon-plugin.js';
 
 let root;
 let canon;
@@ -81,7 +81,7 @@ describe('setup/canon-plugin', () => {
         assert.equal(checkCanonPlugin(state.inspection, canon), false);
         assert.throws(
           () => reconcileCanonPlugin(canon, ops),
-          /Preserve local edits.*build:plugin/u,
+          /preserve local edits.*build:plugin/u,
         );
         assert.deepEqual(state.effects, []);
       },
@@ -137,7 +137,7 @@ describe('setup/canon-plugin', () => {
     assert.deepEqual(state.effects, []);
   });
 
-  it('should not remove the old path when OpenClaw did not register the new link', () => {
+  it('should not remove the old path when OPENCLAW did not register the new link', () => {
     const { state, ops } = fixture([canon]);
     ops.install = () => {};
     assert.throws(() => reconcileCanonPlugin(canon, ops), /not linked/u);

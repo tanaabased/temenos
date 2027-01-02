@@ -1,6 +1,6 @@
 ---
 name: temenos-skill-author
-description: Draft, refine, or validate a Temenos-local skill. Use when its scope, instructions, metadata, or bundled resources need work.
+description: Draft, refine, or validate a TEMENOS-local skill. Use when its scope, instructions, metadata, or bundled resources need work.
 license: MIT
 metadata:
   type: generic
@@ -16,7 +16,7 @@ metadata:
     homepage: https://github.com/tanaabased/temenos/tree/main/skills/skill-author
 ---
 
-# Skill author
+# Skill Author
 
 ## Modes
 
@@ -24,7 +24,7 @@ Pass write, review or normalize through to Canon. Default to review when no edit
 
 ## Scope
 
-Use for Temenos-local skills, not for shared standards.
+Use for TEMENOS-local skills, not for shared standards.
 
 ## Inputs
 

@@ -45,18 +45,18 @@ Run each group before moving on so you can check registration and Install’s
 output. Schedule a maintenance window if the Gateway serves other agents.
 
 ```sh
-# Prepare the workspace and use TEMENOS’s managed SSH remote.
+# prepare the workspace and use TEMENOS’s managed SSH remote
 mkdir -p ~/tanaab
 git clone https://github.com/tanaabased/temenos.git ~/tanaab/temenos
 cd ~/tanaab/temenos
 bun install --frozen-lockfile --ignore-scripts
 git remote set-url origin git@github.com:tanaabased/temenos.git
 
-# Stop the Gateway if it is running, then store the 1Password token at the masked prompt.
+# stop the gateway if running, then store the 1PASSWORD token at the masked prompt
 openclaw gateway stop
 openclaw agent-system credentials set op
 
-# Validate and install the workspace.
+# validate and install the workspace
 openclaw agent-system validate
 openclaw agent-system install
 ```
@@ -65,14 +65,14 @@ With the Gateway stopped, Install may defer work (`partial`, exit 2). Continue
 in that case. If Install failed (exit 1), resolve the error before continuing.
 
 ```sh
-# Confirm temenos is registered to this checkout before signing in.
+# confirm the agent ID temenos points to this checkout before signing in
 openclaw agents list
 
-# With the Gateway stopped, sign in to OpenAI separately and prefer TEMENOS’s profile.
+# with the gateway stopped, sign in to OPENAI separately and prefer TEMENOS’s profile
 openclaw models auth login --provider openai --device-code --agent temenos --profile-id openai:temenos
 openclaw models auth order set --provider openai --agent temenos openai:temenos
 
-# Start the Gateway again before checking the scheduler.
+# start the gateway again before checking the scheduler
 openclaw gateway start
 openclaw gateway status
 ```
@@ -104,7 +104,7 @@ Try “Review this PR against its linked issue” or “Preview the test groups 
 
 ## Skills
 
-- [Voice](skills/voice/SKILL.md) (`temenos-voice`) adapts the same finding to private and public destinations.
+- [TEMENOS Voice](skills/voice/SKILL.md) (`temenos-voice`) adapts the same finding to private and public destinations.
 - [Skill Author](skills/skill-author/SKILL.md) (`temenos-skill-author`) calls Canon's Skill Advisor with namespace `temenos`.
 
 [Review guidance](guidance/review.md) gives every author the same full review.

@@ -13,9 +13,9 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { applyWorkspaceMemory, checkWorkspaceMemory } from '../workspace-memory.js';
+import { applyWorkspaceMemory, checkWorkspaceMemory } from './workspace-memory.js';
 
-describe('workspace memory setup', () => {
+describe('setup/workspace-memory', () => {
   let workspace;
 
   beforeEach(() => {

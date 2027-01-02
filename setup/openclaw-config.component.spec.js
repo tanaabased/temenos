@@ -6,9 +6,8 @@ import {
   buildOpenClawConfigPatch,
   configPatchSatisfied,
   loadOpenClawConfigFragment,
-  sqliteVectorExtensionPath,
   withoutCanonSkillDir,
-} from '../openclaw-config.js';
+} from './openclaw-config.js';
 
 const home = '/Users/temenos';
 const canonPath = `${home}/tanaab/canon`;
@@ -91,20 +90,6 @@ describe('setup/openclaw-config', () => {
     }
   });
 
-  it('should resolve the Intel extension independently of the current host', () => {
-    assert.equal(
-      sqliteVectorExtensionPath('/usr/local/lib/node_modules', 'darwin', 'x64'),
-      '/usr/local/lib/node_modules/sqlite-vec-darwin-x64/vec0.dylib',
-    );
-  });
-
-  it('should derive the installed platform-specific vector extension path', () => {
-    assert.equal(
-      sqliteVectorExtensionPath('/opt/homebrew/lib/node_modules\n', 'darwin', 'arm64'),
-      vectorExtensionPath,
-    );
-  });
-
   it('should preserve managed tool grants', () => {
     const patch = buildPatch({
       agents: {
@@ -121,7 +106,7 @@ describe('setup/openclaw-config', () => {
     ]);
   });
 
-  it('should remove only Canon skill discovery', () => {
+  it('should remove only CANON skill discovery', () => {
     const patch = buildPatch({
       skills: {
         load: { extraDirs: ['~/tanaab/canon/skills', '/opt/shared-skills'] },
@@ -144,7 +129,7 @@ describe('setup/openclaw-config', () => {
     assert.equal(patch.tools, undefined);
   });
 
-  it('should converge without changing shared hook and Workshop preferences', () => {
+  it('should converge without changing shared hook and WORKSHOP preferences', () => {
     for (const [enabled, mode] of [
       [false, 'off'],
       [true, 'auto'],

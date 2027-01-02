@@ -1,5 +1,5 @@
-# Skill author
+# Skill Author
 
-Use for Temenos-local skills, not for shared standards. Pass write, review or normalize through to Canon. Default to review when no edit was requested.
+Use for TEMENOS-local skills, not for shared standards. Pass write, review or normalize through to Canon. Default to review when no edit was requested.
 
 See [instructions](SKILL.md).

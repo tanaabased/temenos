@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const pluginModule = new URL('../plugin.js', import.meta.url).href;
+const pluginModule = new URL('./plugin.js', import.meta.url).href;
 const missing = {
   ok: false,
   error: {
