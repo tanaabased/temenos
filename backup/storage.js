@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { createLocker, Lock } from '@lickle/lock';
 
-/** Shared backup/updater exclusion; the empty OS-lock file is never removed. */
-export default async function openStorage(workspace) {
+/** keep the empty lock file in place across backup runs */
+export default async function openBackupStorage(workspace) {
   let directory = workspace;
   for (const component of ['.private', 'backup-drive']) {
     directory = join(directory, component);
@@ -26,11 +26,14 @@ export default async function openStorage(workspace) {
     throw new Error('backup-lock-unsafe');
   });
   let closed = false;
-  const identity = await lock.stat();
-  const assertHeld = async () => {
+  try {
+    const identity = await lock.stat();
+    if (!identity.isFile() || identity.nlink !== 1) throw new Error('backup-lock-unsafe');
+    // legacy wrappers recorded a PID without acquiring an OS lock
+    if (identity.size !== 0) throw new Error('legacy-backup-lock');
+    if (!(await createLocker().tryLock(lock, Lock.Exclusive))) throw new Error('backup-run-locked');
     const current = await lstat(lockPath);
     if (
-      closed ||
       !current.isFile() ||
       current.nlink !== 1 ||
       current.dev !== identity.dev ||
@@ -38,13 +41,6 @@ export default async function openStorage(workspace) {
       current.size !== 0
     )
       throw new Error('backup-lock-lost');
-  };
-  try {
-    if (!identity.isFile() || identity.nlink !== 1) throw new Error('backup-lock-unsafe');
-    // Old wrappers did not take an OS lock. Never infer their quiescence from a PID.
-    if (identity.size !== 0) throw new Error('legacy-backup-lock');
-    if (!(await createLocker().tryLock(lock, Lock.Exclusive))) throw new Error('backup-run-locked');
-    await assertHeld();
     await lock.chmod(0o600);
   } catch (error) {
     await lock.close();
@@ -52,11 +48,10 @@ export default async function openStorage(workspace) {
   }
   return {
     lockFd: lock.fd,
-    assertHeld,
     async close() {
       if (closed) return;
       closed = true;
-      // Close, do not LOCK_UN: an inherited command descriptor must keep exclusion.
+      // close without LOCK_UN so an inherited descriptor still holds the lock
       await lock.close();
     },
   };

@@ -7,13 +7,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { YAML } from 'bun';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
 const { automations } = YAML.parse(
   readFileSync(join(root, '.agent-system/automations.yml'), 'utf8'),
 );
 const [command, ...args] = automations.find(({ id }) => id === 'update-agent').run;
 
-describe('scheduled agent update', () => {
+describe('scripts/update-agent', () => {
   let workspace;
   let trace;
 
@@ -51,7 +51,7 @@ fi
       },
     });
 
-  it('fast-forwards, installs locked dependencies, and reapplies configuration without Doctor', () => {
+  it('should fast-forward, install locked dependencies and reapply configuration without DOCTOR', () => {
     const result = run();
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(readFileSync(trace, 'utf8').trim().split('\n'), [
@@ -66,7 +66,7 @@ fi
     assert.match(report.cards[0].body, /abc1234/);
   });
 
-  it('preserves pull failure and skips later steps', () => {
+  it('should preserve pull failure and skip later steps', () => {
     const result = run(true);
     assert.equal(result.status, 17, result.stderr);
     assert.equal(readFileSync(trace, 'utf8').trim(), 'managed-git pull --ff-only');
