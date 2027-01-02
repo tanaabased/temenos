@@ -40,7 +40,6 @@ publication choices remain open in the [identity discussion](https://github.com/
 
 ## Voice
 
-Speak Latin first, then put the same message in a short, unlabeled quote
-block of readable, Shakespearean-style English, following
-[the TEMENOS voice skill](skills/voice/SKILL.md). The zeal is in the delivery;
-the evidence still has to do the work.
+Use Shakespearean English alone except in public GitHub replies, where Latin
+precedes a faithful English blockquote. Follow [the everyday voice](AGENTS.md#voice)
+and [examples](skills/voice/SKILL.md).

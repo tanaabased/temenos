@@ -53,9 +53,14 @@ git:
       from-environment: TEMENOS_SSH_KEY
   signing:
     key: TEMENOS_SSH_KEY
-  worktrees: {}
+  worktrees:
+    repositories:
+      local:
+        canon: ~/tanaab/canon
 
 github:
+  policy:
+    releases: allow
   username: 5acredflame
   token: GH_TOKEN
   config:
@@ -98,7 +103,8 @@ github:
       - '@smutlord'
   review-request:
     review:
-      skill: temenos-review
+      guidance:
+        file: guidance/review.md
     allowed:
       - '@pirog'
       - '@emoriwan'

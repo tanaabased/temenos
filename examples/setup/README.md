@@ -94,8 +94,24 @@ openclaw config get agents.entries.temenos --json | jq -e --arg model "$expected
   .tools.profile == "coding" and .memory.search.rememberAcrossConversations
 '
 
+# should enable shared recall without another agent and load the installed vector extension
+set -euo pipefail
+openclaw config get plugins.entries.active-memory --json | jq -e '.enabled and .config.enabled'
+openclaw config get memory.search --json | jq -e '.enabled and .rememberAcrossConversations'
+shellcheck --version
+extension=$(openclaw config get agents.entries.temenos.memory.search.store.vector.extensionPath --json | jq -er '.')
+node --experimental-sqlite --input-type=module -e '
+  import {DatabaseSync} from "node:sqlite";
+  const db = new DatabaseSync(":memory:", {allowExtension:true});
+  db.loadExtension(process.argv[1]);
+  if (!db.prepare("select vec_version() AS version").get().version) process.exit(1);
+' "$extension"
+
 # should expose CANON skills through the loaded plugin
 set -euo pipefail
+for skill in pull-request-review pull-request-labeler selective-testing-advisor; do
+  test -s "$HOME/tanaab/canon/dist/skills/$skill/SKILL.md"
+done
 openclaw plugins inspect tanaab --runtime --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
   .plugin.id == "tanaab" and .plugin.enabled == true and .plugin.status == "loaded" and
   .plugin.rootDir == $dist and .install.source == "path" and .install.sourcePath == $dist and

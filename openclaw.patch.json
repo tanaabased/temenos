@@ -19,9 +19,24 @@
               "vector": {
                 "enabled": true
               }
-            }
+            },
+            "enabled": true
           }
         }
+      }
+    }
+  },
+  "memory": {
+    "search": {
+      "enabled": true,
+      "rememberAcrossConversations": true
+    }
+  },
+  "plugins": {
+    "entries": {
+      "active-memory": {
+        "enabled": true,
+        "config": { "enabled": true }
       }
     }
   }
